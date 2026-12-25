@@ -136,3 +136,4 @@ A real phone, a real controller, a real headset, and real frame rates.
 - **Visual round 100:** Faces crease when they move: brow lines, frown lines, laugh lines, crow's feet and tightened lower lids that come and go, and a flush when they strain.
 - **Visual round 101:** Millrace's Flood is a breaking wave that heaves, throws its lip forward and tears; the boss's name and health no longer sit under the hint.
 - **Visual round 102:** Hedgerow's grove bursts into full leaf and sways; far off arrivals break up instead of reading as mounds; the Toll's gold dust fades close to the eye.
+- **Visual round 103:** Anyone shut in Cullet's glass fights it, shoving, kicking and turning while the bubble shudders, and it bursts as a whole shell of curved plates.
