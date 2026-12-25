@@ -82,3 +82,4 @@ A real phone, a real controller, a real headset, and real frame rates.
 - **Visual round 47:** Hedgerow's hedge is a blackthorn: crooked forked stems, thorns, small leaves and white blossom, with a lighter build on phones.
 - **Visual round 48:** Toll posts hold their stolen light in a caged lamp with a wire coil, and barrel lids are planked.
 - **Visual round 49:** Hedgerow's burst raises gnarled, forking old trees with root flares.
+- **Visual round 50:** The gifts held on the title screen are finer: a wobbling drop of river with a thread round it, glowing orange glass, a larger sapling.
