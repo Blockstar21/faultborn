@@ -68,8 +68,20 @@ def floor(): # forest floor: dark soil, needles, small leaves and twigs
     for i in range(420): q=.6+R.random()*.6; c=[(150,96,44),(124,72,36),(140,118,58),(96,74,44)][R.integers(4)]; leaf(R.random()*W,R.random()*W,R.random()*6.28,(26+R.random()*26)*S,(7+R.random()*7)*S,tuple(int(v*q) for v in c),1.6+R.random()*1.4)
     for i in range(70): L(R.random()*W,R.random()*W,R.random()*6.28,(40+R.random()*90)*S,int(3+R.random()*3)*S,(66,52,40),3.2)
     a=np.array(im.resize((1024,1024),Image.LANCZOS)).astype(float)/255; h=np.array(hm.resize((1024,1024),Image.BILINEAR)); a*=(.72+.4*k.blur(h,3)/3)[...,None]*(.75+.4*G)[...,None]; k.save('floor',a,k.blur(h,.8)*1.1+f*.5+G*2,.94,1.6)
-def moss():
-    k=K(1024); G=k.n01(2.4,seed=1); m=k.n01(1.7,8,120,seed=2); f=k.n01(.6,60,seed=3); d,d2,i,z=k.worley(26,1.,3,.25); tuft=np.clip(1-d*1.15,0,1); s=k.n01(.5,120,400,seed=9); h=tuft*4+m*2.2+s*1.3+G*2; c=mix(col(52,66,24),col(128,142,58),np.clip(tuft*.7+m*.35+s*.5-.35,0,1)); c=mix(c,col(150,138,66),ss(.62,.8,G*.6+m*.4)*.35); c=mix(c,col(40,72,34),ss(.6,.8,k.n01(2.,3,40,seed=6))*.4); c*=(.66+.5*f)[...,None]*(.60+.45*tuft)[...,None]; k.save('moss',c,h,.96,2.0)
+def moss(): # star moss from above: thousands of small sprigs of pointed leaves, packed on low cushions, a few dry or dark
+    from PIL import ImageDraw
+    N=1024; S=2; k=K(N); R=np.random.default_rng(71); G=k.n01(2.4,seed=1); f=k.n01(1.0,40,seed=3); d,d2,i,z=k.worley(9,1.,3,.35); cu=np.clip(1-d*d*1.5,0,1)*(.6+.4*z); dry=k.n01(2.2,2,40,seed=21); dk=k.n01(2.0,3,40,seed=6)
+    ci=Image.new('RGB',(N*S,N*S),(46,60,24)); hi=Image.new('L',(N*S,N*S),0); dc=ImageDraw.Draw(ci); dh=ImageDraw.Draw(hi); n=26000
+    for q in range(n):
+        y,x=R.random(2)*N; iy,ix=int(y),int(x); t=q/n; r=(6.5+5.5*R.random())*(.80+.45*cu[iy,ix]); L=R.integers(6,9); a0=R.random()*6.28; g=.26+.42*t+.30*cu[iy,ix]+.10*(R.random()-.5); base=np.array([44,66,20])*(1-g)+np.array([112,142,54])*g; base=base*(1-dry_(dry[iy,ix]))+np.array([140,118,62])*(.45+.6*g)*dry_(dry[iy,ix]); base=base*(1-.45*dry_(dk[iy,ix]))+np.array([28,62,34])*(.5+.6*g)*.45*dry_(dk[iy,ix]); hv=int(40+150*t+50*cu[iy,ix])
+        for ox in ([0]+([N] if x<14 else [])+([-N] if x>N-14 else [])):
+            for oy in ([0]+([N] if y<14 else [])+([-N] if y>N-14 else [])):
+                X=(x+ox)*S; Y=(y+oy)*S
+                for l in range(L):
+                    A=a0+l*6.283/L+.25*np.sin(l*9.1+q); rr=r*S*(.78+.22*np.sin(l*5.3+q*1.7)); w=rr*.17; c,sn=np.cos(A),np.sin(A); sh=.80+.30*(c*.5-sn*.7); P=[(X,Y),(X+c*rr*.45-sn*w,Y+sn*rr*.45+c*w),(X+c*rr,Y+sn*rr),(X+c*rr*.45+sn*w,Y+sn*rr*.45-c*w)]; dc.polygon(P,fill=tuple(int(v) for v in np.clip(base*sh,0,255))); dh.polygon(P,fill=max(0,hv-int(12*(1+np.sin(l*3.)))))
+                e=r*S*.17; dc.ellipse([X-e,Y-e,X+e,Y+e],fill=tuple(int(v) for v in np.clip(base*1.30+8,0,255))); dh.ellipse([X-e,Y-e,X+e,Y+e],fill=min(255,hv+22))
+    c=np.asarray(ci.resize((N,N),Image.LANCZOS)).astype(float)/255; h=np.asarray(hi.resize((N,N),Image.LANCZOS)).astype(float)/255; oc=np.clip(.80+(h-k.blur(h,5))*1.1,.50,1.12); c=c*oc[...,None]*(.80+.42*cu+.16*(f-.5))[...,None]; k.save('moss',c,h*5.5+cu*7+G*2,.95,1.15,q=84)
+dry_=lambda v:float(np.clip((v-.60)/.16,0,1))
 def ashlar(): # hand-cut stone laid in uneven courses: tight sandy joints, chisel marks, broken corners, soot and lichen
     N=1024; k=K(N); R=np.random.default_rng(17); wv=lambda sd,a: (k.n01(2.4,2,24,seed=sd)-.5)*a; Y=(k.Y/N+wv(2,.012))%1; X=(k.X/N+wv(3,.012))%1; ys=[0,.155,.285,.470,.590,.785,.905,1.0]; ey=np.full((N,N),9.); ex=ey.copy(); T=np.zeros((N,N)); T2=T.copy(); A=T.copy(); FX=T.copy(); FY=T.copy()
     for r in range(len(ys)-1):
@@ -81,8 +93,13 @@ def ashlar(): # hand-cut stone laid in uneven courses: tight sandy joints, chise
     c=mix(col(112,106,100),col(190,178,156),np.clip(T*.80+f*.22,0,1)); c=mix(c,col(170,132,98),((T2>.74)*.55)); c=mix(c,col(96,100,108),((T2<.20)*.32)); c=c*(.70+.34*m+.18*(bed-.5))[...,None]; c=c*(1-.16*tool+.10*rim)[...,None]; c=c*(1-.20*ss(.1,.5,FY))[...,None]
     jc=mix(col(66,60,52),col(118,106,88),f)*(.62+.5*m[...,None]); c=mix(jc,c,b); c=mix(c,col(190,192,170),lic*.48); c=mix(c,col(196,150,62),lic2*.42); run=ss(.54,.74,k.n01(2.4,2,26,ax=1.6,ay=.30,seed=44)); c*=(1-.35*pit)[...,None]*(.80+.30*G)[...,None]*(1-.15*run)[...,None]
     k.save('ashlar',c,b*2.3+m*1.0+f*.45+T*.8*b-pit*.8-tool*.55-(FX*(T-.5)+FY*(T2-.5))*b*1.6+lic*.25,.88-.08*T+.05*f,2.0)
-def pave(): # worn round-edged pavers of many sizes
-    k=K(1024); d,d2,i,z=k.worley(7,.62,14,.05); e=d2-d; jag=(k.n01(1.7,10,200,seed=6)-.5)*.05; b=ss(.03,.15,e+jag); f=k.n01(1.1,24,seed=7); m=k.n01(1.8,5,90,seed=8); G=k.n01(2.4,seed=9); cr=crack(k,5,44,.012,.15,.58); c=mix(col(112,110,108),col(172,162,146),np.clip(i*.7+f*.35,0,1))*(.78+.3*m[...,None]); mossy=col(74,86,42)*(.6+.7*f[...,None]); c=mix(mossy,c,b*(1-.6*cr)); c=mix(c,mossy*1.1,ss(.60,.74,k.n01(2.,3,60,seed=12)*.7+(1-b)*.3)*.75); c*=(.80+.30*G)[...,None]; k.save('pave',c,b*3.0+m*1.0+f*.4+z*.8*b-cr*1.2,.80-.16*G*b,2.0)
+def pave(): # split slate, many sizes, worn hollow by feet: stepped layers on each face, chipped rims, cracks, grit and moss between
+    N=1024; k=K(N); d,d2,i,z=k.worley(7,.80,14,.055); e=d2-d; jag=(k.n01(1.7,10,220,seed=6)-.5)*.045-np.clip(k.n01(1.9,5,60,seed=22)-.57,0,1)*.45*np.exp(-e/.10); b=ss(.030,.085,e+jag); rim=np.exp(-np.clip(e+jag-.05,0,1)/.055)*b; f=k.n01(1.1,24,seed=7); m=k.n01(1.8,5,90,seed=8); G=k.n01(2.4,seed=9); fr=(z*7.31)%1; fr2=(i*5.77)%1
+    lay=(k.n01(2.1,3,70,seed=61)+(i-.5)*.5)*2.3; sf=lay-np.floor(lay); step=np.floor(lay)+ss(0,.10,sf); edge=np.exp(-sf/.05)*b*ss(.40,.62,k.n01(2.,2,20,seed=62)); cr=np.maximum(crack(k,5,44,.012,.15,.56),crack(k,9,47,.008,.20,.62)*.7); pit=np.clip(k.blur((k.spec(0,seed=6)>2.8)*1.,1.2)*8,0,1); gr=k.n01(.4,120,480,seed=63)
+    c=mix(col(92,94,98),col(178,170,156),np.clip(i*.75+f*.26,0,1)); c=mix(c,col(150,118,92),(fr>.76)*.42); c=mix(c,col(84,98,104),(fr2<.24)*.40); c=c*(.74+.32*m+.16*(sf-.5)*b+.14*(gr-.5))[...,None]; c=c*(1+.20*rim-.20*edge-.20*pit)[...,None]
+    d3,_,l3,z3=k.worley(17,.9,41,.10,60); lr=.10+.30*z3**2; c=mix(c,col(186,190,168),ss(lr,lr*.7,d3)*(l3>.76)*b*.42)
+    d4,_,i4,_=k.worley(90,1.,81); gt=mix(col(58,52,44),col(140,130,114),i4)*(.45+.75*np.clip(1-d4*1.3,0,1))[...,None]; mossy=mix(col(48,64,24),col(118,132,54),np.clip(k.n01(.7,60,400,seed=82)*1.2-.2,0,1))*(.62+.6*f)[...,None]; ml=ss(.36,.56,k.n01(2.,3,50,seed=12)); jc=mix(gt,mossy,ml); c=mix(jc,c,b*(1-.75*cr)); spill=ss(.62,.74,k.n01(1.9,4,120,seed=12)*.62+(1-ss(.05,.34,e))*.36)*b; c=mix(c,mossy*1.05,spill*.85); c*=(.80+.30*G)[...,None]
+    k.save('pave',c,b*2.6+m*.8+f*.35+z*.8*b-cr*1.5+step*.55*b+gr*.22+(1-b)*(np.clip(1-d4*1.3,0,1)*.9+ml*.6)+spill*.7-pit*.6,.82-.18*G*b*(1-spill),2.0)
 def bark():
     k=K(512); H,e,I=k.facets(9,15,3,.42,26); H2,e2,I2=k.facets(22,34,11,.40,60); f=k.n01(1.2,18,ax=.35,ay=1.4,seed=2); w=k.n01(2.2,2,40,seed=8); pl=ss(.02,.20+.10*w,e); pl2=ss(.0,.16,e2); h=pl*4.2+pl2*1.0*pl+I*1.6+I2*.5+f*1.1
     c=mix(col(34,24,20),col(104,88,74),np.clip(pl*(.42+.28*I+.18*I2+.22*f),0,1)); c=mix(c,col(142,86,58),(1-pl)*ss(.45,.7,w)*.35); c=mix(c,col(134,130,120),ss(.60,.85,k.n01(1.7,5,70,seed=21))*pl*.42); c=mix(c,col(84,98,50),ss(.60,.78,k.n01(2.,2,30,seed=5))*.42*(.4+.6*pl)); c=c*(.72+.28*pl2[...,None]); k.save('bark',c,h,.93-.1*(1-pl),2.2)

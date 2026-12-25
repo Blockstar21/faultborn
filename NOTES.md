@@ -84,3 +84,4 @@ A real phone, a real controller, a real headset, and real frame rates.
 - **Visual round 49:** Hedgerow's burst raises gnarled, forking old trees with root flares.
 - **Visual round 50:** The gifts held on the title screen are finer: a wobbling drop of river with a thread round it, glowing orange glass, a larger sapling.
 - **Visual round 51:** Cut stone is hand-laid in uneven courses with chisel marks, broken corners and lichen; moss creeps out from the joints.
+- **Visual round 52:** Moss is thousands of small star-shaped sprigs, and the paving is split slate with worn layers, chipped rims, grit and moss between.
