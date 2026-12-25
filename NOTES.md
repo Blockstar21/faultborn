@@ -139,3 +139,4 @@ A real phone, a real controller, a real headset, and real frame rates.
 - **Visual round 103:** Anyone shut in Cullet's glass fights it, shoving, kicking and turning while the bubble shudders, and it bursts as a whole shell of curved plates.
 - **Visual round 104:** Anyone caught in Hedgerow's roots hauls against them: they brace, heave and shove while the hold creaks over and sheds leaves, and it gives way with a scatter.
 - **Visual round 105:** Millrace's rope of water winds round whoever it holds and tightens, in place of two hoops; anyone held off the ground kicks and struggles.
+- **Visual round 106:** Plumbline's lift brings the loose stones up too: chips climb off the ground, circle whoever is held and drop when they are let go.
