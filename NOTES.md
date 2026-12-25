@@ -156,3 +156,4 @@ A real phone, a real controller, a real headset, and real frame rates.
 - **Visual round 120:** Heroes look at whoever is talking, turn toward them and nod; faces answer what happens: a grin after a good hit, worry when a friend goes down, wonder at a burst.
 - **Visual round 121:** On tall phones the part title, its line and the talk box no longer crowd each other, and path markers keep clear of both; a running jump is a real leap, one leg reaching and one trailing, arms swinging against them.
 - **Visual round 122:** Enemies never stand frozen between blows: a split stance, weight moving from foot to foot, weapon weaving, and now and then a feint. Posture only, the timing of their attacks is unchanged.
+- **Visual round 123:** Splashes are water, not white paper: see-through teal sheets, dark where they bend the light, froth in the thick of them and small bright glints on the ridges.
