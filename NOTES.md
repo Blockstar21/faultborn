@@ -122,3 +122,4 @@ A real phone, a real controller, a real headset, and real frame rates.
 - **Visual round 86:** Heavy weapons pull a sheet of light through the air behind them, and a blow that lands throws splinters of light and grit.
 - **Visual round 87:** The boss's slam sends out a low crown of gold grit instead of a solid ring, and every enemy blow now lands exactly when it does its damage.
 - **Visual round 88:** Cullet's dome comes up molten, veined with heat, then cools to clear blown glass with seeds in it, and crazes and glows where it is struck.
+- **Visual round 89:** Flying leaves are real leaves: midrib, veins, toothed edges, sun shining through; green from Hedgerow, rust and gold off the ground.
