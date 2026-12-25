@@ -129,3 +129,4 @@ A real phone, a real controller, a real headset, and real frame rates.
 - **Visual round 93:** Enemies wait like people: some plant the staff and lean on it, weight shifts, heads turn, and weapons sway while they look for an opening.
 - **Visual round 94:** Enemies arrive in a whirl of gold grit drawn up off the ground and come together out of it, in place of a solid column of light.
 - **Visual round 95:** Millrace's Weir is a standing wave: it climbs off the ground, curls over in a torn white crest, throws spray and rings outward where it is struck.
+- **Visual round 96:** Plumbline's weight is heavy air: grit and leaves dragged straight down in a torn bell over a skirt of dust, in place of a purple bubble.
