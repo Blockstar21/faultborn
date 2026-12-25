@@ -190,3 +190,4 @@ A real phone, a real controller, a real headset, and real frame rates.
 - **Visual round 154:** Cullet's dome is blown up from the ground: a molten lip climbs the wall and it cools clear behind (uFr in Fm.glass), so it no longer turns into a solid ball of lava that hides the fight.
 - **Visual round 155:** Cullet's dome breaks into its own fitted plates (Fm.shatter): cracks run, the pieces fly, tumble, flash in the sun, land and fade.
 - **Visual round 156:** Millrace's wall of water falls when she lets go: it drops, breaks along its foot in spray and runs out in a sheet, where it used to shrink away.
+- **Visual round 157:** Hair and beards seen from a few steps away blend into soft locks (hv noise in hair.js) where they used to break into small square tiles; checked face to face in the headset view.
