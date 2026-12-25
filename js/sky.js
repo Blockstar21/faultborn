@@ -1,6 +1,8 @@
 // Late sun over the gorge: sky, haze, and two shadow maps, one sharp picture of the land drawn once and a small moving one for people.
 import { T, clamp } from './geo.js'; import { U } from './mats.js';
-const C = T.ShaderChunk; C.common += '\nfloat gSh=1.;\n'; // how much sun reaches this spot, kept for skin and leaves
+const C = T.ShaderChunk; C.common += '\nfloat gSh=1.;\n'; // a headset draws straight to the eyes with no finishing pass, so the same film curve and grade go into every surface
+C.tonemapping_pars_fragment = C.tonemapping_pars_fragment.replace(/vec3 CustomToneMapping\(\s*vec3 color\s*\)\s*\{\s*return color;\s*\}/, `vec3 CustomToneMapping( vec3 c ) { c*=toneMappingExposure; float l=dot(c,vec3(.3,.59,.11)); c=max(mix(vec3(l),c,1.10),vec3(0.)); vec3 x=c*.62; c=clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); c=mix(c,c*c*(3.-2.*c),.18); return mix(c*vec3(.94,1.,1.07),c*vec3(1.05,1.,.93),smoothstep(.05,.75,l)); }`);
+ // how much sun reaches this spot, kept for skin and leaves
 C.lights_fragment_begin = C.lights_fragment_begin.replace('directLight.color *= ( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap[ i ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowIntensity, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ] ) : 1.0;', `
 #if UNROLLED_LOOP_INDEX == 0
 		if ( receiveShadow ) { float sh = getShadow( directionalShadowMap[ 0 ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowIntensity, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ 0 ] );

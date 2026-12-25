@@ -85,7 +85,7 @@ export function kitMaterial(spec) { const m = new T.MeshStandardMaterial({ verte
 #if NUM_DIR_LIGHTS > 0
  float w=dot(normal,directionalLights[0].direction); if(gSk>.01) reflectedLight.directDiffuse+=gSk*diffuseColor.rgb*under(normal,normalize(vViewPosition),directionalLights[0].direction,directionalLights[0].color,diffuseColor.rgb,gSh,.25); if(vM.w<-1.5) reflectedLight.directDiffuse+=diffuseColor.rgb*directionalLights[0].color*.10*saturate(-w);
 #endif
- }`) }; m.customProgramCacheKey = () => 'kit'; return m }
+ if(uVH>.5){ float ct=mix(1.,.035,smoothstep(.146,.184,vBP.z)); reflectedLight.directDiffuse*=ct; reflectedLight.directSpecular*=ct; reflectedLight.indirectDiffuse*=ct; reflectedLight.indirectSpecular*=ct; } }`) }; m.customProgramCacheKey = () => 'kit'; return m }
 const X = new V3(1, 0, 0), Y = new V3(0, 1, 0), Zz = new V3(0, 0, 1), eu = new T.Euler(); const a1 = new V3(), a2 = new V3(), a3 = new V3(), a4 = new V3(), a5 = new V3(), a6 = new V3(), a7 = new V3(), b1 = new V3(), b2 = new V3(), b3 = new V3(), b4 = new V3(), q1 = new Q(), q2 = new Q(), q3 = new Q(), q4 = new Q(), m1 = new T.Matrix4(), m2 = new T.Matrix4();
 const ez = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t) };
 const basis = (q, d, h) => { a5.copy(d).normalize(); a6.copy(h).addScaledVector(a5, -h.dot(a5)).normalize(); a7.crossVectors(a5, a6); return q.setFromRotationMatrix(m1.makeBasis(a5, a6, a7)) };

@@ -100,3 +100,4 @@ A real phone, a real controller, a real headset, and real frame rates.
 - **Visual round 64:** Bronze has rain streaks, a thick verdigris crust and faint pitting, and the Tollmaster's bell carries a cast frieze.
 - **Visual round 65:** Hedgerow's hair is brushed back from the brow and the quilted coat sits cleanly under the scarf.
 - **Visual round 66:** Millrace's plait is made of hairs that follow each lock, and backlit grass no longer flares white.
+- **Visual round 67:** Headsets get the same film colour as phones and desktop, and the far end of each forearm falls into shadow.
