@@ -171,3 +171,4 @@ A real phone, a real controller, a real headset, and real frame rates.
 - **Visual round 135:** People fall like people: a knee gives, hands go out for the ground, then they go loose (body.kneesGo). A dropped shield flies clear, spins on its rim and lies flat (game.platter).
 - **Visual round 136:** Getting up is a real movement: from the back they sit up, squat and stand; from the front they push up on hands and knees, plant a foot and rise (Body.key/getting, RISE table).
 - **Visual round 137:** Whoever helps a fallen hero gives them a hand up: the two hands meet and hold until they stand (game.pullUp, Body.grip).
+- **Visual round 138:** A closing scene: the Tollmaster goes down, the great bell shudders and falls in front of all four, dust rolls out, and they turn to the quiet river (modes.fallBell, game.film/filmed). Any button skips it. Headset players keep their own view.
