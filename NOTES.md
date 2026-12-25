@@ -141,3 +141,4 @@ A real phone, a real controller, a real headset, and real frame rates.
 - **Visual round 105:** Millrace's rope of water winds round whoever it holds and tightens, in place of two hoops; anyone held off the ground kicks and struggles.
 - **Visual round 106:** Plumbline's lift brings the loose stones up too: chips climb off the ground, circle whoever is held and drop when they are let go.
 - **Visual round 107:** Damage shows on the Toll: bells and plates crack further as they weaken, light burns through the gaps, pieces break away and the boss vents steam.
+- **Visual round 108:** Whoever is set alight burns: fire runs up the cloth in ragged tongues over charred patches, with smoke and sparks; Hedgerow's seeds split into leaf and Cullet's beads burst into running gobs.
