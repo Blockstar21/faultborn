@@ -24,4 +24,6 @@ export function merge(list, keep = ['position', 'normal', 'uv', 'color']) {
 export class Batch { constructor() { this.l = [] } add(g, col) { if (col !== undefined) tint(g, col); this.l.push(g); return this } get any() { return this.l.length > 0 } mesh(mat, cast = true, recv = true) { const m = new T.Mesh(merge(this.l), mat); m.castShadow = cast; m.receiveShadow = recv; return m } }
 export { T };
 // whoever stands right against the camera thins out instead of filling the screen (only compiled in while they are that close)
+// the light somebody's own gift throws on them: one small lamp in the hand, reaching about an arm's length
+export const GIFT = (k = '') => ` if(uPl.w>.004){ vec3 gq=(viewMatrix*vec4(uPl.xyz,1.)).xyz+vViewPosition; float gd=dot(gq,gq); reflectedLight.directDiffuse+=(diffuseColor.rgb+.012)*uPc*saturate(dot(normal,gq)*inversesqrt(gd+1e-4)*.72+.28)*uPl.w/(.24+gd*1.9)${k}; }`;
 export const NEAR = '#ifdef NEARF\n { float nd=length(vViewPosition), ig=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))); \n#ifdef NEARV\n if(ig>smoothstep(.62,1.05,nd)) discard;\n#else\n if(ig>smoothstep(.95,1.9,nd)) discard;\n#endif\n }\n#endif\n#include <clipping_planes_fragment>', nearly = s => { s.fragmentShader = s.fragmentShader.replace('#include <clipping_planes_fragment>', NEAR) };
