@@ -36,3 +36,4 @@ A real phone, a real controller, a real headset, and real frame rates.
 - **Visual round 3:** hair and beards made of layered strands with their own shine, drawn only up close (js/hair.js)
 - **Visual round 4:** clothes: twill, leather grain and folds that gather at elbows, waist and knees (cloth.png, hide.jpg, folds.jpg)
 - **Visual round 5:** standing: weight on one leg, shifting now and then, with a way of standing for each hero; the four grouped on the title screen
+- **Visual round 6:** hands with nails, knuckles and veins, flat leather straps, finer sculpting on all six bodies
