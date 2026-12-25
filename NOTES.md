@@ -133,3 +133,4 @@ A real phone, a real controller, a real headset, and real frame rates.
 - **Visual round 97:** Beaten enemies burn away from the head down along a gold edge and drift off as grit on the wind, in place of sinking through the ground.
 - **Visual round 98:** Barrels go up in a rolling ball that climbs and tears apart, with flame along the ground, black smoke, floating embers, tumbling stone and a ring of dust.
 - **Visual round 99:** Dust from feet, falls and blows lies low, tears into wisps as it settles and carries flecks of stone, in place of round puffs.
+- **Visual round 100:** Faces crease when they move: brow lines, frown lines, laugh lines, crow's feet and tightened lower lids that come and go, and a flush when they strain.
