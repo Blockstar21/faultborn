@@ -51,3 +51,4 @@ A real phone, a real controller, a real headset, and real frame rates.
 - **Visual round 18:** bare arms sculpted with muscle, elbows and wrists that join the sleeve, clean cuffs, a real coil of rope, a buttoned work shirt
 - **Visual round 19:** the Tollmaster, the Bellguards and the Tollmen wear cleanly turned bells with hoops and studs, and plates that overlap like real armour
 - **Visual round 20:** In the headset you now see real forearms: Millrace's bare arms, Plumbline's rolled sleeves, Cullet's long gauntlets, Hedgerow's quilted cuffs. New app icon and share picture.
+- **Visual round 21:** Cullet's hair is swept locks instead of lumps, machined goggles, and Hedgerow's hat, sprig and bun remade with clean edges.

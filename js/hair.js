@@ -1,7 +1,7 @@
 // Hair you can see the strands of: thin layers of cut-out strands over the sculpted shape, each one a little further out. Drawn only up close.
 import { T } from './geo.js'; import { geo, has } from './body.js'; import { edge } from './hairline.js'; import { MAT } from './mats.js';
 // how each cut lies: length, strand width, how far a strand runs along the flow, the flow itself, and which way the strands are counted
-const CUT = { buzz: [.0030, .00080, 0, [0, 1, 0], 0], beard: [.0044, .00072, 5, [0, -1, .18], 0], pulled: [.0030, .00100, 22, [0, .05, -1], 1], lowbun: [.0042, .00100, 16, [0, -.10, -1], 1], tousled: [.0046, .00095, 15, [.85, .25, -.2], 2] };
+const CUT = { buzz: [.0030, .00080, 0, [0, 1, 0], 0], beard: [.0044, .00072, 5, [0, -1, .18], 0], pulled: [.0030, .00100, 22, [0, .05, -1], 1], lowbun: [.0042, .00100, 16, [0, -.10, -1], 1], tousled: [.0046, .00095, 18, [.28, .10, -.95], 1] };
 export function edges(cut, g) { const P = g.attributes.position, a = new Float32Array(P.count); for (let i = 0; i < P.count; i++) a[i] = edge(cut, P.getX(i), P.getY(i) - 1.655, P.getZ(i) - .012); return new T.BufferAttribute(a, 1) }
 const cache = {}; let N = 9; export const layers = v => { N = v };
 function mat(cut, face) { const [len, w, run, fl, how] = CUT[cut]; const c = new T.Color(face.hair), m = new T.MeshStandardMaterial({ color: c, roughness: .62, envMapIntensity: .7 }); const u = m.userData.u = { uLen: { value: len }, uW: { value: w }, uRun: { value: run }, uFl: { value: new T.Vector3(...fl).normalize() }, uN: { value: N }, uTip: { value: new T.Color(face.streak ? `rgb(${face.streak})` : c.clone().offsetHSL(.01, .04, .10)) }, uMixT: { value: cut === 'beard' ? .34 : face.streak ? .42 : .30 }, uRim: { value: new T.Color('#000') } };
