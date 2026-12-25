@@ -191,3 +191,4 @@ A real phone, a real controller, a real headset, and real frame rates.
 - **Visual round 155:** Cullet's dome breaks into its own fitted plates (Fm.shatter): cracks run, the pieces fly, tumble, flash in the sun, land and fade.
 - **Visual round 156:** Millrace's wall of water falls when she lets go: it drops, breaks along its foot in spray and runs out in a sheet, where it used to shrink away.
 - **Visual round 157:** Hair and beards seen from a few steps away blend into soft locks (hv noise in hair.js) where they used to break into small square tiles; checked face to face in the headset view.
+- **Visual round 158:** The Tollmen's eye is a living flame behind smoked glass (uEye, Body.lens): it darts to whoever they watch before the head turns, draws up and brightens as they strike, gutters when hurt or stunned. It had been drowned out into a flat gold disc.
