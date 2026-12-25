@@ -147,3 +147,4 @@ A real phone, a real controller, a real headset, and real frame rates.
 - **Visual round 111:** Millrace's Flood swells in one long rounded crest in place of pointed peaks; on phones and headsets only the nearest enemies are drawn in full detail.
 - **Visual round 112:** Heroes come down from a fight: they breathe hard, lean on their knees, wipe a brow, rub a neck, and look round at each other with a smile.
 - **Visual round 113:** Lamp throwers draw sparks into the horn, brace and shake as it fills, then it bucks with a tongue of flame, a ring of smoke and a wisp left at its mouth.
+- **Visual round 114:** On upright phones the talk box sits above the fight instead of over it; smoke is cool grey, billows and frays as it thins.
