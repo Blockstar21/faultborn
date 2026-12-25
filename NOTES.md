@@ -127,3 +127,4 @@ A real phone, a real controller, a real headset, and real frame rates.
 - **Visual round 91:** People and hair that are out of view are no longer drawn, which lightens the headset and phone in a crowded fight.
 - **Visual round 92:** Anyone right against the camera thins out instead of blocking the view; captions, markers and the objective no longer overlap on phones; all four heroes fit the upright title screen.
 - **Visual round 93:** Enemies wait like people: some plant the staff and lean on it, weight shifts, heads turn, and weapons sway while they look for an opening.
+- **Visual round 94:** Enemies arrive in a whirl of gold grit drawn up off the ground and come together out of it, in place of a solid column of light.
