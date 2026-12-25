@@ -55,3 +55,4 @@ A real phone, a real controller, a real headset, and real frame rates.
 - **Visual round 22:** Every ragged cuff, hem and strap is smooth now (the bone weights did not add up to one), shoulders fold like cloth, Hedgerow has a wrapped scarf with fringes, Plumbline a clean open collar.
 - **Visual round 23:** Loose stones along the river bank and path, two thousand curled fallen leaves, sticks.
 - **Visual round 24:** Fir trees with fuller, softer boughs, plated bark, dead twigs and root flare.
+- **Visual round 25:** Stronger evening light: warm sun, bluer shade, clearer distance, brighter shafts of sun through the mist.
