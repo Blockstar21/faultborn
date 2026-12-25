@@ -50,13 +50,17 @@ float h(vec2 p){ p=fract(p*vec2(123.34,345.45)); p+=dot(p,p+34.345); return frac
 float fb(vec2 p){ float s=0.,a=.5; for(int i=0;i<OC;i++){ s+=a*n(p); p=mat2(1.6,1.2,-1.2,1.6)*p+vec2(3.1,1.7); a*=.5; } return s/(1.-a*2.+.03125*2.); }
 float bi(vec2 p){ float s=0.,a=.5; for(int i=0;i<OC-1;i++){ float q=n(p)*2.-1.; s+=a*(1.-sqrt(q*q+.02)); p=mat2(1.7,1.1,-1.1,1.7)*p+vec2(5.2,1.3); a*=.5; } return s; }
 float cl(vec2 p){ vec2 w=vec2(n(p*1.1+3.),n(p*1.1+8.))-.5; return fb(p*.95+w*.8)*.70+bi(p*2.1+w)*.29; }
-void main(){ vec3 d=normalize(vD); float y=d.y; float t=pow(clamp(y,0.,1.),.52); float sd=max(dot(d,uSun),0.), az=clamp(dot(normalize(d.xz+vec2(1e-3,2e-3)),normalize(uSun.xz))*.5+.5,0.,1.); vec3 hz=mix(uH*vec3(.56,.74,.90),uH*1.15,pow(az,1.6)); vec3 c=mix(hz,uZ,t); c+=uS*(pow(sd,6.)*.22+pow(sd,60.)*.55); 
+void main(){ vec3 d=normalize(vD); float y=d.y; float t=pow(clamp(y,0.,1.),.52); float sd=max(dot(d,uSun),0.), az=clamp(dot(normalize(d.xz+vec2(1e-3,2e-3)),normalize(uSun.xz))*.5+.5,0.,1.); vec3 hz=mix(uH*vec3(.56,.74,.90),uH*1.15,pow(az,1.6)); vec3 zc=uZ;
+#ifndef ENV
+ zc=mix(mix(vec3(.070,.080,.145),vec3(.128,.104,.180),pow(az,1.4)*.8),uZ,.16); /* overhead it is already evening: slate and violet, not noon blue */
+#endif
+ vec3 c=mix(hz,zc,t); c=mix(c,c*vec3(1.10,.88,.98)+vec3(.030,.006,.018),smoothstep(.0,.5,t)*smoothstep(1.,.5,t)*.8); c+=uS*(pow(sd,6.)*.22+pow(sd,60.)*.55); 
 #ifdef ENV
  if(y>.01){ vec2 q=d.xz/(y+.14)*.85+uT*.0028; float f=fb(q*vec2(.8,1.5)+fb(q*.7)*.7), g=fb(q*3.4+7.); float cv=smoothstep(1.-uCl*.80-.10,1.-uCl*.30+.14,f*.80+g*.30+.10); float lit=fb(q*vec2(.8,1.5)+uSun.xz*.22+fb(q*.7)*.7); float th=smoothstep(.05,.55,f-lit*.55+.1); vec3 cc=mix(mix(uZ*.9,uC*.66,.6),uC*1.25,1.-th*.85)*mix(.72,1.15,pow(az,1.3))+uS*pow(sd,3.)*.40; c=mix(c,cc,cv*smoothstep(.015,.22,y)*.92); }
 #else
  if(y>.01){ vec2 S=normalize(uSun.xz); vec2 q=d.xz/(y+.16)+uT*vec2(.0030,.0012); float edge=smoothstep(.02,.20,y);
   vec2 w=vec2(dot(q,vec2(.86,.5)),dot(q,vec2(-.5,.86))); float ci=fb(vec2(w.x*.55+fb(q*.6)*1.3,w.y*3.1+fb(q*.9+4.)*1.1)); ci=smoothstep(.50,.86,ci)*smoothstep(.35,.62,fb(q*.42+9.)); vec3 cic=mix(uC*1.05,vec3(1.25,.80,.62),.35*az); c=mix(c,cic,ci*.55*edge);
-  float a=cl(q), b=cl(q+S*.16), cov=1.-uCl; float dn=smoothstep(cov+.00,cov+.20,a); float lt=clamp(.42+(a-b)*4.2,0.,1.); float core=smoothstep(cov+.10,cov+.42,a); vec3 sh=mix(uZ*1.05+vec3(.05,.03,.06),vec3(.50,.40,.46),.55*az+.15), li=uC*mix(1.05,1.55,az); vec3 cc=mix(sh,li,lt*(1.-core*.45)); cc+=uS*(pow(sd,8.)*.9*(1.-core)+pow(sd,2.)*.10)*dn; cc=mix(cc,hz*1.02,smoothstep(.34,.04,y)*.62); c=mix(c,cc,dn*edge*.96); }
+  float a=cl(q), b=cl(q+S*.16), cov=1.-uCl; float dn=smoothstep(cov+.00,cov+.20,a); float lt=clamp(.42+(a-b)*4.2,0.,1.); float core=smoothstep(cov+.10,cov+.42,a); vec3 sh=mix(zc*1.25+vec3(.045,.030,.055),vec3(.50,.40,.46),.55*az+.15), li=uC*mix(1.05,1.55,az); vec3 cc=mix(sh,li,lt*(1.-core*.45)); cc+=uS*(pow(sd,8.)*.9*(1.-core)+pow(sd,2.)*.10)*dn; cc=mix(cc,hz*1.02,smoothstep(.34,.04,y)*.62); c=mix(c,cc,dn*edge*.96); }
 #endif
  // far ridges, one behind another
  for(int i=0;i<3;i++){ float k=float(i); float a=atan(d.x+1e-4,d.z+2e-4)*(2.2+k*1.4)+k*5.; float r=(.150-.045*k)*(.45+fb(vec2(a,k*7.))*1.05)+.022*n(vec2(a*9.,k)); float m=smoothstep(.003,-.003,y-r); vec3 rc=mix(mix(hz,uZ,.25)*.62,uFg*.40,k*.36)*(1.-.16*k); c=mix(c,rc,m*(1.-uEnv*.4)); }
