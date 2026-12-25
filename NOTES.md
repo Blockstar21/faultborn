@@ -73,3 +73,4 @@ A real phone, a real controller, a real headset, and real frame rates.
 - **Visual round 39:** Wildflowers grow in drifts along the path (ox-eyes, harebells, yellow stars), and moss no longer smears on steep rock.
 - **Visual round 40:** Calmer, more natural eyes on every face, and Cullet's shirt has a turned-down collar.
 - **Visual round 41:** Cliffs are beds of different stone: smooth pale slabs, broken dark bands and shadowed seams, tilted along the gorge.
+- **Visual round 42:** Shattered glass breaks into curved, jagged slivers that are clear in the middle and bright along the edges.
