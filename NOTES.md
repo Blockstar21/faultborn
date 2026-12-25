@@ -131,3 +131,4 @@ A real phone, a real controller, a real headset, and real frame rates.
 - **Visual round 95:** Millrace's Weir is a standing wave: it climbs off the ground, curls over in a torn white crest, throws spray and rings outward where it is struck.
 - **Visual round 96:** Plumbline's weight is heavy air: grit and leaves dragged straight down in a torn bell over a skirt of dust, in place of a purple bubble.
 - **Visual round 97:** Beaten enemies burn away from the head down along a gold edge and drift off as grit on the wind, in place of sinking through the ground.
+- **Visual round 98:** Barrels go up in a rolling ball that climbs and tears apart, with flame along the ground, black smoke, floating embers, tumbling stone and a ring of dust.
