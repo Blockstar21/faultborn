@@ -1,0 +1,154 @@
+"""Bakes the surfaces from noise. Everything is made from scratch. Run: python3 tools/bake_textures.py [names]"""
+import numpy as np, os
+from PIL import Image
+from concurrent.futures import ThreadPoolExecutor
+out=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','assets')
+rng=np.random.default_rng(23)
+class K:
+    def __init__(s,N):
+        s.N=N; s.fx=np.fft.fftfreq(N)[:,None]*N; s.fy=np.fft.fftfreq(N)[None,:]*N; s.Y,s.X=np.mgrid[0:N,0:N].astype(float)
+    def spec(s,beta,lo=1,hi=1e9,ax=1,ay=1,seed=None):
+        r=np.sqrt((s.fx*ax)**2+(s.fy*ay)**2); r[0,0]=1; g=rng if seed is None else np.random.default_rng(seed)
+        f=np.fft.fft2(g.standard_normal((s.N,s.N)))*r**(-beta/2)*((r>=lo)&(r<=hi)); n=np.real(np.fft.ifft2(f)); n-=n.mean(); n/=n.std(); return n
+    def n01(s,*a,**k): return np.clip(s.spec(*a,**k)*.18+.5,0,1)
+    def blur(s,a,sg): g=np.exp(-2*(np.pi*sg/s.N)**2*(s.fx**2+s.fy**2)); return np.real(np.fft.ifft2(np.fft.fft2(a)*g))
+    def worley(s,k,jit=1.,seed=0,warp=0,band=40):
+        N=s.N; r=np.random.default_rng(seed); gx,gy=np.meshgrid(np.arange(k),np.arange(k),indexing='ij'); px=gx+.5+(r.random((k,k))-.5)*jit; py=gy+.5+(r.random((k,k))-.5)*jit; idv=r.random((k,k)); size=r.random((k,k))
+        wy=s.spec(2.4,1,band,seed=seed+1)*warp if warp else 0; wx=s.spec(2.4,1,band,seed=seed+2)*warp if warp else 0
+        cx=(s.Y/N*k+wy)%k; cy=(s.X/N*k+wx)%k; ix=cx.astype(int); iy=cy.astype(int); d1=np.full((N,N),9.); d2=d1.copy(); ids=np.zeros((N,N)); sz=ids.copy()
+        for a in(-1,0,1):
+            for b in(-1,0,1):
+                jx=(ix+a)%k; jy=(iy+b)%k; d=np.hypot(px[jx,jy]+(ix+a-jx)-cx,py[jx,jy]+(iy+b-jy)-cy); m=d<d1; d2=np.where(m,d1,np.minimum(d2,d)); ids=np.where(m,idv[jx,jy],ids); sz=np.where(m,size[jx,jy],sz); d1=np.where(m,d,d1)
+        return d1,d2,ids,sz
+    def save(s,name,c,h,rough,k,q=86):
+        gx=(np.roll(h,-1,1)-np.roll(h,1,1))*k; gy=(np.roll(h,-1,0)-np.roll(h,1,0))*k; l=np.sqrt(gx*gx+gy*gy+1); ro=np.clip(np.broadcast_to(rough,(s.N,s.N)),0,1)
+        n=np.stack([-gx/l*.5+.5,gy/l*.5+.5,ro],-1)
+        Image.fromarray((np.clip(c,0,1)*255).astype(np.uint8)).save(f'{out}/{name}.jpg',quality=q); Image.fromarray((n*255).astype(np.uint8)).save(f'{out}/{name}_n.jpg',quality=q)
+ss=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
+col=lambda *c:np.array(c,float)[None,None,:]/255
+mix=lambda a,b,t:a*(1-t[...,None])+b*t[...,None]
+
+import sys
+from PIL import ImageDraw, ImageFilter
+def crack(k,cells,seed,w=.02,warp=.12,mask=.5):
+    a,b,_,_=k.worley(cells,1,seed,warp); return ss(w,0,b-a)*ss(mask,mask+.18,k.n01(2.2,1,30,seed=seed+9))
+def cliff(): # slate laid down in thin beds, split by joints, pale lichen on the faces
+    k=K(1024); a=k.n01(2.4,1,40,.5,1.3,seed=1); w2=k.n01(2.0,4,90,.4,1.4,seed=2); bed=(k.Y/1024*11+(a-.5)*2.6+(w2-.5)*.5); fr=bed-np.floor(bed); ib=np.floor(bed).astype(int); R=np.random.default_rng(8); off=R.random(400)[ib%200]
+    ledge=ss(0,.10,fr)*ss(1.,.72,fr); d,d2,i,z=k.worley(9,1,5,.30); j=ss(.05,0,d2-d)*ss(.35,.6,k.n01(2.,2,40,seed=12)); f=k.n01(1.1,24,seed=3); m=k.n01(1.6,8,160,.6,1.3,seed=4); h=a*2.2+off*1.9+ledge*1.5+m*1.5+f*.6-j*1.8+i*.7
+    c=mix(col(92,94,106),col(146,142,146),np.clip(off*.55+f*.35+m*.2,0,1)); c=mix(c,col(150,124,100),ss(.62,.85,k.n01(2.2,2,40,1.2,.5,seed=6))*.55); c=mix(c,col(172,176,158),ss(.64,.74,k.n01(1.5,10,200,seed=7))*ss(.4,.7,a)*.55); c*=(.58+.42*ledge)[...,None]*(1-.5*j)[...,None]*(.80+.32*f)[...,None]; k.save('cliff',c,h,.84-.12*off+.08*f,2.5)
+def pebble(): # river stones, big over small
+    k=K(1024); f=k.n01(1.,30,seed=3); c=np.ones((1024,1024,3))*col(70,66,58)*(.6+.6*f[...,None]); h=f*.6; ro=np.full((1024,1024),.9)
+    for kk,sd,th,rr in((52,1,.0,.44),(30,2,.28,.46),(17,6,.52,.48),(10,9,.76,.47)):
+        d,_,i,z=k.worley(kk,.9,sd,.10); r=rr*(.72+.4*z); on=i>th; s=np.sqrt(np.clip(1-(d/r)**2,0,1))*on; t=np.stack([.50+.34*z,.49+.32*((z*7)%1*.3+z*.7),.50+.30*z],-1)*(1+.12*np.stack([(z*13)%1-.5,(z*5)%1*.2,.5-(z*13)%1],-1)); t=t*(.80+.3*f[...,None]); H=h.min()+s*(1024/kk)*.115+.8; top=(s>0)&(H>h*.55); c=np.where(top[...,None],t*(.42+.58*s[...,None]),c*(1-.45*(ss(r*1.25,r,d)*on)[...,None])); h=np.where(top,np.maximum(h*.35+s*(1024/kk)*.12,s*(1024/kk)*.12),h); ro=np.where(top,.55+.25*(1-z),ro)
+    k.save('pebble',c,h+f*.25,ro,1.5)
+def floor(): # forest floor: dark soil, needles, small leaves and twigs
+    k=K(1024); S=2; W=1024*S; G=k.n01(2.4,seed=1); f=k.n01(1.0,30,seed=3); base=mix(col(58,46,34),col(96,78,56),np.clip(G*.8+f*.4-.2,0,1)); im=Image.fromarray((np.clip(base,0,1)*255).astype(np.uint8)).resize((W,W)); hm=Image.new('F',(W,W),0); d=ImageDraw.Draw(im); g=ImageDraw.Draw(hm); R=np.random.default_rng(4)
+    def L(x,y,a,l,w,c,z):
+        for ox in(-W,0,W):
+            for oy in(-W,0,W):
+                X,Y=x+ox,y+oy
+                if -l<X<W+l and -l<Y<W+l: p=[(X,Y),(X+np.cos(a)*l,Y+np.sin(a)*l)]; d.line(p,fill=c,width=w); g.line(p,fill=z,width=w)
+    def leaf(x,y,a,l,w,c,z):
+        for ox in(-W,0,W):
+            for oy in(-W,0,W):
+                X,Y=x+ox,y+oy
+                if -l<X<W+l and -l<Y<W+l:
+                    P=[(X+np.cos(a)*l*t-np.sin(a)*w*s*np.sin(np.pi*t**.8),Y+np.sin(a)*l*t+np.cos(a)*w*s*np.sin(np.pi*t**.8)) for s,ts in((1,np.linspace(0,1,8)),(-1,np.linspace(1,0,8))) for t in ts]; d.polygon(P,fill=c); g.polygon(P,fill=z); d.line([(X,Y),(X+np.cos(a)*l,Y+np.sin(a)*l)],fill=tuple(int(q*.7) for q in c),width=2)
+    for i in range(9000): q=.45+R.random()*.7; t=R.random(); c=tuple(int(v*q) for v in((126,88,50) if t<.55 else (92,70,44) if t<.85 else (104,100,58))); L(R.random()*W,R.random()*W,R.random()*6.28,(22+R.random()*30)*S*.5,int(1+R.random()*2)*S//2+1,c,i/9000*1.6)
+    for i in range(420): q=.6+R.random()*.6; c=[(150,96,44),(124,72,36),(140,118,58),(96,74,44)][R.integers(4)]; leaf(R.random()*W,R.random()*W,R.random()*6.28,(26+R.random()*26)*S,(7+R.random()*7)*S,tuple(int(v*q) for v in c),1.6+R.random()*1.4)
+    for i in range(70): L(R.random()*W,R.random()*W,R.random()*6.28,(40+R.random()*90)*S,int(3+R.random()*3)*S,(66,52,40),3.2)
+    a=np.array(im.resize((1024,1024),Image.LANCZOS)).astype(float)/255; h=np.array(hm.resize((1024,1024),Image.BILINEAR)); a*=(.72+.4*k.blur(h,3)/3)[...,None]*(.75+.4*G)[...,None]; k.save('floor',a,k.blur(h,.8)*1.1+f*.5+G*2,.94,1.6)
+def moss():
+    k=K(1024); G=k.n01(2.4,seed=1); m=k.n01(1.7,8,120,seed=2); f=k.n01(.6,60,seed=3); d,d2,i,z=k.worley(26,1.,3,.25); tuft=np.clip(1-d*1.15,0,1); s=k.n01(.5,120,400,seed=9); h=tuft*4+m*2.2+s*1.3+G*2; c=mix(col(52,66,24),col(128,142,58),np.clip(tuft*.7+m*.35+s*.5-.35,0,1)); c=mix(c,col(150,138,66),ss(.62,.8,G*.6+m*.4)*.35); c=mix(c,col(40,72,34),ss(.6,.8,k.n01(2.,3,40,seed=6))*.4); c*=(.66+.5*f)[...,None]*(.60+.45*tuft)[...,None]; k.save('moss',c,h,.96,2.0)
+def ashlar(): # dressed stone in courses, edges worn round, damp and lichen
+    k=K(1024); rows=6; R=np.random.default_rng(5); y=(k.Y/1024+(k.n01(2.4,2,20,seed=2)-.5)*.008)*rows; r=np.floor(y).astype(int)%rows; n=np.array([3,4,3,4,3,4])[r]; x=(k.X/1024+R.random(rows)[r]+(k.n01(2.4,2,20,seed=3)-.5)*.008)*n; cx=np.floor(x).astype(int)%n; fy=y-np.floor(y); fx=x-np.floor(x); asp=rows/n; ex=np.minimum(fx,1-fx)*asp; ey=np.minimum(fy,1-fy); jag=(k.n01(1.7,10,200,seed=6)-.5)*.045; q=.10; cor=np.hypot(np.clip(q-ex,0,q),np.clip(q-ey,0,q)); e=np.where((ex<q)&(ey<q),q-cor,np.minimum(ex,ey))-.022+jag; b=ss(0,.050,e); t=R.random((rows,6))[r,cx]; t2=R.random((rows,6))[r,cx]; f=k.n01(1.1,24,seed=7); m=k.n01(1.8,5,90,seed=8); G=k.n01(2.4,seed=9); pit=np.clip(k.blur((k.spec(0,seed=6)>2.7)*1.,1.4)*8,0,1)
+    c=mix(col(136,130,122),col(186,176,158),np.clip(t*.7+f*.35,0,1)); c=mix(c,col(168,140,112),(t2>.72)*.45); c=c*(.76+.30*m[...,None]); c=mix(col(74,70,64)*(.7+.5*f[...,None]),c,b); c=mix(c,col(180,182,160),ss(.66,.76,k.n01(1.5,10,180,seed=11))*.5*b); c*=(1-.35*pit)[...,None]*(.78+.30*G)[...,None]; k.save('ashlar',c,b*2.6+m*1.2+f*.5+t*.6*b-pit*.8,.86-.10*t+.05*f,2.0)
+def pave(): # worn round-edged pavers of many sizes
+    k=K(1024); d,d2,i,z=k.worley(7,.62,14,.05); e=d2-d; jag=(k.n01(1.7,10,200,seed=6)-.5)*.05; b=ss(.03,.15,e+jag); f=k.n01(1.1,24,seed=7); m=k.n01(1.8,5,90,seed=8); G=k.n01(2.4,seed=9); cr=crack(k,5,44,.012,.15,.58); c=mix(col(112,110,108),col(172,162,146),np.clip(i*.7+f*.35,0,1))*(.78+.3*m[...,None]); mossy=col(74,86,42)*(.6+.7*f[...,None]); c=mix(mossy,c,b*(1-.6*cr)); c=mix(c,mossy*1.1,ss(.60,.74,k.n01(2.,3,60,seed=12)*.7+(1-b)*.3)*.75); c*=(.80+.30*G)[...,None]; k.save('pave',c,b*3.0+m*1.0+f*.4+z*.8*b-cr*1.2,.80-.16*G*b,2.0)
+def bark():
+    k=K(512); a=k.n01(2.4,1,30,1.0,.30,seed=1); a2=k.n01(1.9,4,70,1.6,.30,seed=8); r=np.abs(np.sin((k.X/512*8+(a-.5)*5+(a2-.5)*1.6)*np.pi))**.7; f=k.n01(1.1,20,seed=2); h=r*4+f*1.2+a*2; c=mix(col(48,38,32),col(124,104,86),np.clip(r*.8+f*.3-.1,0,1)); c=mix(c,col(96,108,66),ss(.6,.78,k.n01(2.,2,30,seed=5))*.5); k.save('bark',c,h,.95,2.0)
+def caustic(): # light through moving water: bright thin lines
+    k=K(512); out_=np.zeros((512,512,3))
+    for ch,(sd,n) in enumerate(((3,6),(8,7),(15,9))): d,d2,_,_=k.worley(n,1.,sd,.30,7); e=d2-d; out_[...,ch]=np.clip(np.exp(-e*8.)*.75+np.exp(-e*26)*.7-.08,0,1)
+    Image.fromarray((np.clip(out_,0,1)*255).astype(np.uint8)).save(f'{out}/caustic.jpg',quality=88)
+def noise(): # four soft noises, for mist, foam and flicker
+    k=K(256); Image.fromarray((np.stack([k.n01(2.6,1,40,seed=1),k.n01(2.2,2,60,seed=2),k.n01(1.6,6,90,seed=3)],-1)*255).astype(np.uint8)).save(f'{out}/noise.jpg',quality=92)
+def plants(): # atlas 1024: fir bough | fern frond / grass and reeds | ivy and heather
+    S=2; W=1024*S; im=Image.new('RGBA',(W,W),(0,0,0,0)); d=ImageDraw.Draw(im); R=np.random.default_rng(9)
+    def leaf(x,y,a,L,w,c,vein=True,pw=.8):
+        pts=[]; n=9
+        for sgn in(1,-1):
+            for i in range(n+1): t=i/n if sgn>0 else 1-i/n; v=sgn*w*np.sin(np.pi*t**pw)*(1-.15*t); pts.append((x+np.cos(a)*L*t-np.sin(a)*v,y+np.sin(a)*L*t+np.cos(a)*v))
+        d.polygon(pts,fill=(*[int(max(0,min(255,q))) for q in c],255))
+        if vein: d.line([(x,y),(x+np.cos(a)*L*.92,y+np.sin(a)*L*.92)],fill=(*[int(min(255,q*1.25+12)) for q in c],255),width=max(1,int(w*.13)))
+    C=lambda b,j=.28:np.array(b)*(1-j/2+R.random()*j)
+    # fir bough: stem from the bottom middle, twigs either side, needles all along
+    def twig(x,y,a,L,dep):
+        n=int(L/(3.0*S)); P=[]; 
+        for i in range(n+1): t=i/max(1,n); P.append((x+np.cos(a)*L*t,y+np.sin(a)*L*t+L*.06*t*t)); 
+        d.line(P,fill=(86,66,46,255),width=int(2.4*S))
+        for i,(px,py) in enumerate(P):
+            t=i/max(1,n); nl=(13+5*R.random())*S*(1-.55*t**3)
+            for s in(1,-1):
+                for _ in range(2): aa=a+s*(.62+R.random()*.35); c=C([(44,74,48),(56,90,54),(70,104,62),(38,62,44)][R.integers(4)],.3)*dep*(1+.35*t); d.line([(px,py),(px+np.cos(aa)*nl,py+np.sin(aa)*nl)],fill=(*[int(q) for q in c],255),width=int(1.9*S))
+    x0,y0=256*S,505*S
+    for i in range(18):
+        t=i/17; y=y0-t*440*S; x=x0+np.sin(t*2)*10*S
+        for s in(1,-1): twig(x,y,-np.pi/2+s*(1.10-.55*t),(205*np.sin(np.pi*(.16+.76*t))**.75+16)*S*(.86+.2*R.random()),.72+.4*t)
+    twig(x0+np.sin(2)*10*S,y0-440*S,-np.pi/2,48*S,1.1); d.line([(x0+np.sin(t*2)*10*S,y0-t*445*S) for t in np.linspace(0,1,24)],fill=(92,70,50,255),width=5*S)
+    # fern frond
+    for i in range(21):
+        t=i/20; y=(505-470*t)*S; x=(768+np.sin(t*2)*12)*S; L=(190*np.sin(np.pi*(.10+.88*t))**.8+4)*S
+        for s in(1,-1):
+            a=-np.pi/2+s*(1.32-.42*t); n=int(L/(8.0*S)); base=np.array((78,118,46))*(.72+.5*t)
+            d.line([(x,y),(x+np.cos(a)*L,y+np.sin(a)*L)],fill=(110,128,66,255),width=int(1.5*S))
+            for j in range(n):
+                u=j/max(1,n); px,py=x+np.cos(a)*L*u,y+np.sin(a)*L*u
+                for q in(1,-1): leaf(px,py,a+q*1.05,(13*(1-u)**.8+2.5)*S*(.55+.6*np.sin(np.pi*(.1+.8*t))),2.7*S,C(base,.25),False)
+    d.line([((768+np.sin(t*2)*12)*S,(508-470*t)*S) for t in np.linspace(0,1,20)],fill=(128,112,62,255),width=5*S)
+    # grass and reeds
+    for i in range(240):
+        x=(256+(R.random()-.5)*260)*S; y=1022*S; L=(150+R.random()*320)*S; lean=(R.random()-.5)*1.1+(x/S-256)/330; w=(2.2+R.random()*3.0)*S; P=[(x+lean*L*.55*t*t,y-L*t*(1-.10*abs(lean)*t)) for t in np.linspace(0,1,9)]; c=C([(96,122,52),(124,140,66),(146,146,82),(80,104,46)][R.integers(4)],.3)*(.6+.5*i/240)
+        d.polygon([(p[0]-w*(1-(j/8)**1.6),p[1]) for j,p in enumerate(P)]+[(p[0]+w*(1-(j/8)**1.6),p[1]) for j,p in reversed(list(enumerate(P)))],fill=(*[int(q) for q in c],255))
+    # ivy, with heather flowers mixed in
+    cx,cy=768*S,768*S
+    for j in range(11):
+        a=R.random()*6.283; x,y=cx,cy; seg=[(x,y)]
+        for i in range(8): a+=(R.random()-.5)*.5; x+=np.cos(a)*27*S; y+=np.sin(a)*27*S; seg.append((x,y))
+        d.line(seg,fill=(82,66,48,255),width=4)
+    for i in range(420):
+        r=232*S*np.sqrt(R.random()); a=R.random()*6.283; x,y=cx+np.cos(a)*r*.9,cy+np.sin(a)*r*.9; dep=.5+.55*i/420
+        if R.random()<.16:
+            c=C([(176,84,132),(150,70,140),(206,120,150)][R.integers(3)],.25)*dep
+            for q in range(5): leaf(x,y,q*1.2566+a,8*S,3.4*S,c,False)
+        else: leaf(x,y,a+(R.random()-.5)*2.2,(24+R.random()*20)*S,(10+R.random()*7)*S,C([(56,86,42),(78,110,52),(48,72,38),(104,128,64)][R.integers(4)])*dep)
+    im=im.resize((1024,1024),Image.LANCZOS); a=np.array(im).astype(float); al=a[...,3:]/255; rgb=a[...,:3]; fill=rgb.copy(); w=al.copy(); kb=K(1024)
+    for r in(2,4,8,16,32):
+        bb=np.stack([kb.blur(rgb[...,c]*al[...,0],r) for c in range(3)],-1); wa=kb.blur(al[...,0],r)[...,None]; q=bb/np.maximum(wa,1e-4); m=(w<.02)&(wa>.004); fill=np.where(m,q,fill); w=np.where(m,1,w)
+    Image.fromarray(np.concatenate([np.clip(fill,0,255),a[...,3:]],-1).astype(np.uint8)).save(f'{out}/plants.png')
+def cloth():
+    k=K(512); wv=np.where(((k.X//2).astype(int)+(k.Y//2).astype(int))%2==0,1,-1)*.10+np.sin(k.X*np.pi/1.5)*.05; fo=k.n01(2.4,3,40,1.5,.7,seed=2)*3.2+k.n01(1.9,8,80,seed=3)*.8; h=fo+wv; gx=(np.roll(h,-1,1)-np.roll(h,1,1))*2.4; gy=(np.roll(h,-1,0)-np.roll(h,1,0))*2.4; l=np.sqrt(gx*gx+gy*gy+1); cam=k.n01(2.0,2,22,.8,1.25,seed=8)
+    Image.fromarray((np.stack([-gx/l*.5+.5,gy/l*.5+.5,cam],-1)*255).astype(np.uint8)).save(f'{out}/cloth.png')
+def water():
+    k=K(512); h=k.n01(2.0,3,60,1.0,.7,seed=1)*5+k.n01(1.5,12,120,seed=2)*1.6; gx=(np.roll(h,-1,1)-np.roll(h,1,1))*1.6; gy=(np.roll(h,-1,0)-np.roll(h,1,0))*1.6; l=np.sqrt(gx*gx+gy*gy+1); Image.fromarray((np.stack([-gx/l*.5+.5,gy/l*.5+.5,ss(.55,.8,k.n01(1.6,4,90,seed=5))],-1)*255).astype(np.uint8)).save(f'{out}/water.jpg',quality=90)
+def smoke(): # 4 billowing puffs with baked light from above (rg = light, a = density)
+    A=np.zeros((512,512,4)); 
+    for q in range(4):
+        k=K(256); yy,xx=(k.Y-128)/128,(k.X-128)/128; D=np.zeros((256,256)); R=np.random.default_rng(40+q); H=np.zeros((256,256))
+        for j in range(46):
+            a=R.random()*6.28; r=R.random()**.6*.52; s=.16+R.random()*.22; x0,y0=np.cos(a)*r,np.sin(a)*r; d=1-np.hypot(xx-x0,yy-y0)/s; D=np.maximum(D,ss(0,.9,d)); H=np.maximum(H,np.sqrt(np.clip(d,0,1))*s*2)
+        n=k.n01(1.8,2,90,seed=50+q); D=np.clip(D*1.15-(1-n)*.75,0,1)*ss(1.,.62,np.hypot(xx,yy)); H=k.blur(H+n*.35,2.2); gy=np.roll(H,-3,0)-np.roll(H,3,0); gx=np.roll(H,-3,1)-np.roll(H,3,1); L=np.clip(.62+gy*2.6-gx*.8+n*.18-.1,0,1); oy,ox=(q//2)*256,(q%2)*256; A[oy:oy+256,ox:ox+256,:3]=L[...,None]; A[oy:oy+256,ox:ox+256,3]=ss(0,.85,D)
+    Image.fromarray((A*255).astype(np.uint8)).save(f'{out}/smoke.png')
+def decal(): # 4 marks: cracked stone, scorch, wet splash, root scar
+    A=np.zeros((512,512,4)); k=K(256); yy,xx=(k.Y-128)/128,(k.X-128)/128; r=np.hypot(xx,yy); n=k.n01(1.7,3,90,seed=3); th=np.arctan2(yy,xx)
+    d,d2,_,_=k.worley(6,1,7,.2); cr=ss(.07,.0,(d2-d)*(.5+r*1.4))*ss(1.,.35,r+(n-.5)*.4); A[0:256,0:256,:3]=col(22,20,22); A[0:256,0:256,3]=np.maximum(cr,ss(.34,.05,r+(n-.5)*.3)*.75)
+    s=ss(1.,.15,r+(n-.5)*.5)*ss(1,.8,r); A[0:256,256:,:3]=col(18,14,12); A[0:256,256:,3]=s*.88
+    s=ss(.62,.50,r+(n-.5)*.8); A[256:,0:256,:3]=col(28,34,38); A[256:,0:256,3]=s*.55
+    ray=ss(.86,1.,np.abs(np.sin(th*4.5+(n-.5)*7)))*ss(1.,.4,r+(n-.5)*.4); A[256:,256:,:3]=col(48,38,26); A[256:,256:,3]=np.maximum(ray*.9,ss(.3,.1,r)*.8)
+    Image.fromarray((np.clip(A,0,1)*255).astype(np.uint8)).save(f'{out}/decal.png')
+ALL=[cliff,pebble,floor,moss,ashlar,pave,bark,caustic,noise,cloth,water,smoke,plants,decal]
+if __name__=='__main__':
+    todo=[f for f in ALL if len(sys.argv)<2 or f.__name__ in sys.argv[1:]]
+    from concurrent.futures import ProcessPoolExecutor
+    with ProcessPoolExecutor(4) as ex:
+        for f in [ex.submit(q) for q in todo]: f.result()

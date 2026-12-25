@@ -1,0 +1,12 @@
+/* The game draws everything on two canvases: the world, and the display over it. */
+@font-face { font-family: 'Eczar'; font-weight: 600; font-display: swap; src: url(../fonts/eczar-latin-600-normal.woff2) format('woff2') }
+@font-face { font-family: 'Eczar'; font-weight: 800; font-display: swap; src: url(../fonts/eczar-latin-800-normal.woff2) format('woff2') }
+@font-face { font-family: 'Alegreya Sans'; font-weight: 500; font-display: swap; src: url(../fonts/alegreya-sans-latin-500-normal.woff2) format('woff2') }
+@font-face { font-family: 'Alegreya Sans'; font-weight: 700; font-display: swap; src: url(../fonts/alegreya-sans-latin-700-normal.woff2) format('woff2') }
+@font-face { font-family: 'Alegreya Sans'; font-weight: 800; font-display: swap; src: url(../fonts/alegreya-sans-latin-800-normal.woff2) format('woff2') }
+:root { color-scheme: dark; --sl: env(safe-area-inset-left, 0px); --sr: env(safe-area-inset-right, 0px); --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px) }
+* { box-sizing: border-box }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #0d1413; color: #f3ecdc; font: 500 17px 'Alegreya Sans', system-ui, sans-serif; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent }
+#view, #hud { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none }
+#probe { position: fixed; visibility: hidden; pointer-events: none; padding: var(--st) var(--sr) var(--sb) var(--sl) }
+#oops { position: fixed; inset: auto 24px 24px; margin: 0; padding: 14px 18px; border-radius: 8px; background: #3a1a10; font-size: 16px }

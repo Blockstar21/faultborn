@@ -1,0 +1,2 @@
+// Pictures along the mission with the stand-in player at work. STAGE, FROM (seconds), N, GAP
+import { app, run, pic } from './play.mjs'; import { bot } from './bot.mjs'; const st = +(process.env.STAGE || 0), g = app.game; app.save.d.stage = st; app.save.d.hero = process.env.WHO || 'millrace'; run(.2); app.start('story', { stage: st }); bot({ swap: false }); run(+(process.env.FROM || 4)); for (let i = 0; i < +(process.env.N || 2); i++) { pic((process.env.TAG || 'p') + st + i); run(+(process.env.GAP || 3)) } process.exit()

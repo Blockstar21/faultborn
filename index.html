@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Faultborn</title>
+<meta name="claude:search" content="Faultborn is an original 3D superpowered team action game. Four river valley people with gifts of water, weight, glass and growing things walk up a gorge at dusk to silence a great bell. Third person on a phone, a computer or a controller, and first person with your own hands in a VR headset. A four part mission, endless waves, a practice ground, hero levels and saved progress. Action game, superhero game, mutant heroes, WebXR.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="description" content="Four people, one river, and gifts nobody asked for. An original superpowered team action game for phone, computer and VR.">
+<meta name="theme-color" content="#0d1413">
+<meta property="og:title" content="Faultborn"><meta property="og:description" content="Four people, one river, and gifts nobody asked for."><meta property="og:type" content="website"><meta property="og:image" content="https://blockstar21.github.io/faultborn/icons/share.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/favicon.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Faultborn"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="css/style.css">
+<link rel="modulepreload" href="lib/three.module.min.js"><link rel="modulepreload" href="lib/three.core.min.js">
+<script type="module">import('./game-accounts/home-screen.js').catch(() => {})</script>
+</head>
+<body>
+<canvas id="view" aria-hidden="true"></canvas>
+<canvas id="hud" tabindex="0" aria-label="Faultborn, the game. Menus and display."></canvas>
+<i id="probe"></i>
+<p id="oops" role="alert" hidden></p>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+// Late sun over the gorge: sky, haze, and two shadow maps, one sharp picture of the land drawn once and a small moving one for people.
+import { T, clamp } from './geo.js'; import { U } from './mats.js';
+const C = T.ShaderChunk;
+C.lights_fragment_begin = C.lights_fragment_begin.replace('directLight.color *= ( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap[ i ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowIntensity, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ] ) : 1.0;', `
+#if UNROLLED_LOOP_INDEX == 0
+		if ( receiveShadow ) { float sh = getShadow( directionalShadowMap[ 0 ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowIntensity, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ 0 ] );
+		#if NUM_DIR_LIGHT_SHADOWS > 1
+			DirectionalLightShadow s1 = directionalLightShadows[ 1 ]; sh = min( sh, getShadow( directionalShadowMap[ 1 ], s1.shadowMapSize, s1.shadowIntensity, s1.shadowBias, s1.shadowRadius, vDirectionalShadowCoord[ 1 ] ) );
+		#endif
+			directLight.color *= sh; }
+#endif`);
+// haze pools low over the water, drifts, and glows toward the sun
+const live = v => { v.clone = () => v; return v }; // every material reads the same values, so they can change while you play
+export const HAZE = { uFogSun: { value: live(new T.Color()) }, uFogDir: { value: live(new T.Vector3(0, 1, 0)) }, uFogP: { value: live(new T.Vector2(0, 1)) }, uFogN: { value: null } };
+export const hazeNoise = t => { HAZE.uFogN.value = live(t); for (const k in T.ShaderLib) if (T.ShaderLib[k].uniforms.uFogN) T.ShaderLib[k].uniforms.uFogN.value = t };
+C.fog_pars_vertex = '#ifdef USE_FOG\n varying vec3 vFogP;\n#endif'; C.fog_vertex = '#ifdef USE_FOG\n vFogP = mvPosition.xyz;\n#endif';
+C.fog_pars_fragment = '#ifdef USE_FOG\n uniform vec3 fogColor; varying vec3 vFogP; uniform float fogDensity; uniform vec2 uFogP; uniform vec3 uFogSun, uFogDir; uniform sampler2D uFogN;\n#endif';
+C.fog_fragment = `#ifdef USE_FOG
+ { float fd=length(vFogP); vec3 dv=vFogP/max(fd,.001); vec3 wd=(vec4(dv,0.)*viewMatrix).xyz; vec3 wp=cameraPosition+wd*fd; float hf=exp(-max(wp.y+1.5,0.)*.16)*.75+exp(-max(cameraPosition.y+1.5,0.)*.16)*.25; float n=texture2D(uFogN,wp.xz*.017+vec2(uFogP.x*.006,uFogP.x*.003)).r*.6+texture2D(uFogN,wp.zx*.043-vec2(uFogP.x*.011,0.)).g*.4; float dn=fogDensity*(.55+uFogP.y*hf*(.4+2.2*smoothstep(.30,.72,n))); float ff=1.-exp(-dn*fd-fogDensity*fogDensity*fd*fd*.35); float s=pow(max(dot(wd,uFogDir),0.),5.); gl_FragColor.rgb=mix(gl_FragColor.rgb,mix(fogColor,uFogSun,s*.8),ff); }
+#endif`;
+for (const k of ['standard', 'physical', 'basic', 'lambert', 'phong', 'sprite', 'points']) if (T.ShaderLib[k]) Object.assign(T.ShaderLib[k].uniforms, HAZE);
+export const TIMES = { gold: { dir: [-.40, .52, .74], sun: '#ffc896', k: 5.4, zen: '#33609a', hor: '#ecc39a', gnd: '#3d3f45', fog: '#a3aab0', fsun: '#ffcf9c', amb: 1.0, cl: .46, dens: .0062, exp: 1.4, low: 1 } };
+const V = `varying vec3 vD; void main(){ vD=normalize(position); vec4 p=projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position,1.); gl_Position=p.xyww; }`;
+const F = `varying vec3 vD; uniform vec3 uZ,uH,uG,uS,uC,uFg; uniform vec3 uSun; uniform float uCl,uT,uEnv;
+float h(vec2 p){ p=fract(p*vec2(123.34,345.45)); p+=dot(p,p+34.345); return fract(p.x*p.y); } float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
+float fb(vec2 p){ float s=0.,a=.5; for(int i=0;i<5;i++){ s+=a*n(p); p=mat2(1.6,1.2,-1.2,1.6)*p+vec2(3.1,1.7); a*=.5; } return s; }
+void main(){ vec3 d=normalize(vD); float y=d.y; float t=pow(clamp(y,0.,1.),.52); float sd=max(dot(d,uSun),0.), az=clamp(dot(normalize(d.xz+vec2(1e-3,2e-3)),normalize(uSun.xz))*.5+.5,0.,1.); vec3 hz=mix(uH*vec3(.56,.74,.90),uH*1.15,pow(az,1.6)); vec3 c=mix(hz,uZ,t); c+=uS*(pow(sd,6.)*.22+pow(sd,60.)*.55); 
+ if(y>.01){ vec2 q=d.xz/(y+.14)*.85+uT*.0028; float f=fb(q*vec2(.8,1.5)+fb(q*.7)*.7), g=fb(q*3.4+7.); float cv=smoothstep(1.-uCl*.80-.10,1.-uCl*.30+.14,f*.80+g*.30+.10); float lit=fb(q*vec2(.8,1.5)+uSun.xz*.22+fb(q*.7)*.7); float th=smoothstep(.05,.55,f-lit*.55+.1); vec3 cc=mix(mix(uZ*.9,uC*.66,.6),uC*1.25,1.-th*.85)*mix(.72,1.15,pow(az,1.3))+uS*pow(sd,3.)*.40; c=mix(c,cc,cv*smoothstep(.015,.22,y)*.92); }
+ // far ridges, one behind another
+ for(int i=0;i<3;i++){ float k=float(i); float a=atan(d.x+1e-4,d.z+2e-4)*(2.2+k*1.4)+k*5.; float r=(.150-.045*k)*(.45+fb(vec2(a,k*7.))*1.05)+.022*n(vec2(a*9.,k)); float m=smoothstep(.003,-.003,y-r); vec3 rc=mix(mix(hz,uZ,.25)*.62,uFg*.40,k*.36)*(1.-.16*k); c=mix(c,rc,m*(1.-uEnv*.4)); }
+ c=mix(c,uG,smoothstep(.0,-.10,y)); c+=uS*smoothstep(.99955,.99982,sd)*24.*step(0.,y)*(1.-uEnv)+uS*uEnv*smoothstep(.995,.999,sd)*3.; gl_FragColor=vec4(c,1.);
+#ifndef ENV
+ #include <tonemapping_fragment>
+ #include <colorspace_fragment>
+#endif
+}`;
+export class Sky {
+  constructor(scene, renderer) { this.scene = scene; this.r = renderer; const c = () => ({ value: new T.Color() }); this.u = { uZ: c(), uH: c(), uG: c(), uS: c(), uC: c(), uFg: c(), uSun: { value: new T.Vector3() }, uCl: { value: .4 }, uT: { value: 0 }, uEnv: { value: 0 } }; const g = new T.SphereGeometry(1, 40, 24);
+    this.m = new T.Mesh(g, new T.ShaderMaterial({ vertexShader: V, fragmentShader: F, uniforms: this.u, side: T.BackSide, depthWrite: false, fog: false })); this.m.frustumCulled = false; this.m.renderOrder = -10; scene.add(this.m); this.es = new T.Scene(); this.es.add(new T.Mesh(g, new T.ShaderMaterial({ vertexShader: V, fragmentShader: '#define ENV\n' + F, uniforms: this.u, side: T.BackSide, depthWrite: false }))); this.pm = new T.PMREMGenerator(renderer);
+    this.sun = new T.DirectionalLight('#fff', 3); this.mov = new T.DirectionalLight('#000', 1e-6); for (const l of [this.sun, this.mov]) { l.castShadow = true; scene.add(l, l.target) } this.sun.shadow.autoUpdate = false; this.fill = new T.HemisphereLight('#fff', '#888', .3); scene.add(this.fill); scene.fog = new T.FogExp2('#ccc', .001); this.dir = this.u.uSun.value; this.a = new T.Vector3(); this.b = new T.Vector3(); this.up = new T.Vector3(0, 1, 0) }
+  quality(big, small) { for (const [l, px] of [[this.sun, big], [this.mov, small]]) { const s = l.shadow; s.mapSize.set(px, px); if (s.map) { s.map.dispose(); s.map = null } } this.sun.shadow.bias = -.0006; this.sun.shadow.normalBias = .10; this.sun.shadow.radius = 2.2; this.mov.shadow.bias = -.0006; this.mov.shadow.normalBias = .02; this.mov.shadow.radius = 2 }
+  set(name) { const t = this.t = TIMES[name], u = this.u; u.uSun.value.set(...t.dir).normalize(); u.uZ.value.set(t.zen); u.uH.value.set(t.hor); u.uG.value.set(t.gnd); u.uS.value.set(t.sun); u.uFg.value.set(t.fog); u.uC.value.set('#ffffff').lerp(new T.Color(t.sun), .40); u.uCl.value = t.cl; this.sun.color.set(t.sun); this.sun.intensity = t.k; this.fill.color.set(t.zen).lerp(new T.Color(t.hor), .42); this.fill.groundColor.set('#4a4a3c'); this.fill.intensity = 1.55 * t.amb; const f = this.scene.fog; f.color.set(t.fog); f.density = t.dens; HAZE.uFogSun.value.set(t.fsun); HAZE.uFogDir.value.copy(this.dir); HAZE.uFogP.value.y = t.low; u.uEnv.value = 1; const rt = this.pm.fromScene(this.es, .008, .1, 10); u.uEnv.value = 0; if (this.rt) this.rt.dispose(); this.rt = rt; this.scene.environment = rt.texture; this.scene.environmentIntensity = 1.1 * t.amb; this.r.toneMappingExposure = t.exp }
+  box(l, p, rx, ry, far) { const c = l.shadow.camera; c.left = -rx; c.right = rx; c.top = ry; c.bottom = -ry; c.near = 1; c.far = far; c.updateProjectionMatrix(); const tx = rx * 2 / l.shadow.mapSize.x, ty = ry * 2 / l.shadow.mapSize.y; this.a.crossVectors(this.dir, this.up).normalize(); this.b.crossVectors(this.a, this.dir).normalize(); const u = Math.round(p.dot(this.a) / tx) * tx - p.dot(this.a), v = Math.round(p.dot(this.b) / ty) * ty - p.dot(this.b); l.target.position.copy(p).addScaledVector(this.a, u).addScaledVector(this.b, v); l.position.copy(l.target.position).addScaledVector(this.dir, far * .5); l.target.updateMatrixWorld(); l.updateMatrixWorld() }
+  land() { this.box(this.sun, new T.Vector3(10, 8, -56), 92, 74, 330); this.sun.shadow.needsUpdate = true }
+  follow(p, r, dt) { this.u.uT.value += dt; HAZE.uFogP.value.x = this.u.uT.value; this.box(this.mov, p, r, r, 150) }
+}

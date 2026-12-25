@@ -1,0 +1,1 @@
+import { app, run, pic, tap } from './play.mjs'; run(1); pic('t_title'); tap('s0'); run(1.5); pic('t_heroes'); tap('back'); tap('story'); run(.8); pic('t_play'); tap('go'); run(1.5); pic('t_start'); console.log('player', app.game.player.id, app.game.player.pos, app.mode.st); process.exit()

@@ -1,0 +1,31 @@
+# Notes for whoever works on this next
+
+## Where things are
+- `js/title.js`: the name, the version, the public link for Share (empty hides the button) and `SAVE_ID`. Change the name there, in `index.html`, `manifest.webmanifest`, `README.md`, `tools/icons.mjs`, then remake the share picture. **Never change `SAVE_ID`** (progress lives under it).
+- `js/main.js` starts everything and runs each frame. `js/game.js` is one fight: shots, props, gates, posts, aim help, difficulty, camera. `js/modes.js` holds the mission, the waves and practice.
+- `js/powers.js` is the four heroes, their gifts, levels and extras. `js/forms.js` and `js/fx.js` draw the gifts. `js/actor.js` moves anyone. `js/foes.js` is the Toll and the Tollmaster.
+- `js/body.js`, `js/faces.js`, `js/cast.js` draw people. `js/land.js` is the shape of the gorge (also used for footing), `js/world.js` draws it, `js/mould.js` the carved ring and ribs, `js/mats.js` surfaces and water, `js/sky.js` light and haze, `js/post.js` reflection, contact shade, sunbeams, glow and color.
+- `js/ui.js` menus, `js/hud.js` fight display, `js/input.js` touch, keys and controller, `js/vr.js` headset, `js/save.js` progress.
+- `game-accounts/` is the shared kit (accounts, Home Screen steps, Share). `firebase-config.js` still says PASTE_HERE, so progress stays on the device.
+
+## Rules
+- Original in everything. Nothing that brings another company's heroes to mind: no names, looks, places or enemies.
+- No block shapes. Everything is sculpted, rounded or turned.
+
+## Art
+- `tools/bake_models.mjs`, `tools/bake_world.mjs`, `tools/bake_textures.py` write `assets/`. After either mesh bake run `tools/bake_light.mjs` (shorter triangle lists for phones and headsets). `tools/icons.mjs` takes the icons and share picture from the game.
+
+## Graphics effects, and what phones and headsets get
+Computers: procedural noise, normal maps, roughness maps, ambient occlusion (baked and screen-space), soft directional shadows, skin and leaf scattering, planar reflection, water caustics, fresnel rim light, volumetric fog and sunbeams, bloom.
+Phones (`low`): all of these, with a smaller reflection drawn every other frame, smaller shadows, baked occlusion only, haze without the sunbeam pass, and a simpler glow. Slow phones lose picture size first, then the reflection, then the glow pass.
+Headsets: no planar reflection (the water reflects the sky), no bloom or sunbeam pass (lights keep their halos), baked occlusion only.
+
+## Tests (Node, no browser)
+`npm i gl@9.0.0-rc.10 @napi-rs/canvas three meshoptimizer` somewhere above this folder, and a display (Xvfb).
+- `tools/test/story.mjs`: a stand-in player goes through the mission. `STAGE=0..3`, `DIFF=easy|hero|fault`, `MAX` seconds.
+- `controls.mjs`: real touch, key and controller events (`TOUCH=0` for keys and controller; `W=390 H=844` for upright).
+- `vr.mjs`: a pretend headset. `surge.mjs`: waves and saving. `cost.mjs`: triangles and draw calls (`VR=1`).
+- `look.mjs`, `gifts.mjs` (`HERO=0..3`), `shots.mjs`: pictures to look at.
+
+## Not checked on real things yet
+A real phone, a real controller, a real headset, and real frame rates.
