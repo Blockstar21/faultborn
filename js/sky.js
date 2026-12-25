@@ -63,8 +63,19 @@ void main(){ vec3 d=normalize(vD); float y=d.y; float t=pow(clamp(y,0.,1.),.52);
   float a=cl(q), b=cl(q+S*.16), cov=1.-uCl; float dn=smoothstep(cov+.00,cov+.20,a); float lt=clamp(.42+(a-b)*4.2,0.,1.); float core=smoothstep(cov+.10,cov+.42,a); vec3 sh=mix(zc*1.25+vec3(.045,.030,.055),vec3(.50,.40,.46),.55*az+.15), li=uC*mix(1.05,1.55,az); vec3 cc=mix(sh,li,lt*(1.-core*.45)); cc+=uS*(pow(sd,8.)*.9*(1.-core)+pow(sd,2.)*.10)*dn; cc=mix(cc,hz*1.02,smoothstep(.34,.04,y)*.62); c=mix(c,cc,dn*edge*.96); }
 #endif
  // far ridges, one behind another
- for(int i=0;i<3;i++){ float k=float(i); float a=atan(d.x+1e-4,d.z+2e-4)*(2.2+k*1.4)+k*5.; float r=(.150-.045*k)*(.45+fb(vec2(a,k*7.))*1.05)+.022*n(vec2(a*9.,k)); float m=smoothstep(.003,-.003,y-r); vec3 rc=mix(mix(hz,uZ,.25)*.62,uFg*.40,k*.36)*(1.-.16*k); c=mix(c,rc,m*(1.-uEnv*.4)); }
- c=mix(c,uG,smoothstep(.0,-.10,y)); c+=uS*smoothstep(.99955,.99982,sd)*24.*step(0.,y)*(1.-uEnv)+uS*uEnv*smoothstep(.995,.999,sd)*3.; gl_FragColor=vec4(c,1.);
+ vec2 dd=normalize(d.xz+vec2(1e-4,2e-4)); vec3 mist=mix(uFg*.54,uH*.60,.12+.48*pow(az,1.6)); /* walked round a circle, so the ridges meet up all the way round; mist lies in the valleys between them */
+ for(int i=0;i<3;i++){ float k=float(i); vec2 a=dd*(2.2+k*1.4)+k*vec2(17.,9.); float r=(.150-.045*k)*(.45+fb(a)*1.05)+.022*n(a*9.); float m=smoothstep(.003,-.003,y-r); vec3 rc=mix(mix(hz,uZ,.25)*.62,uFg*.40,k*.36)*(1.-.16*k);
+#ifndef ENV
+ rc=mix(rc,mist,smoothstep(.150-.048*k,-.015-.01*k,y)*(.72+.12*k));
+#endif
+ c=mix(c,rc,m*(1.-uEnv*.4)); }
+
+#ifdef ENV
+ c=mix(c,uG,smoothstep(.0,-.10,y));
+#else
+ c=mix(c,mist*.86,smoothstep(.0,-.12,y));
+#endif
+ c+=uS*smoothstep(.99955,.99982,sd)*24.*step(0.,y)*(1.-uEnv)+uS*uEnv*smoothstep(.995,.999,sd)*3.; gl_FragColor=vec4(c,1.);
 #ifndef ENV
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
