@@ -43,3 +43,4 @@ A real phone, a real controller, a real headset, and real frame rates.
 - **Visual round 10:** firs with uneven boughs, softer backlit leaves, clearer air and lighter shade; new icon and share picture
 - **Visual round 11:** reflections in the pool, the river and the wet hall floor were upside down; now the cliffs, columns and lanterns stand in the water where they should
 - **Visual round 12:** faces again: slimmer jaws and cheeks, real hairlines that thin out strand by strand, single hairs for brows and lashes, a short dense beard, wider clearer eyes
+- **Visual round 13:** leather straps and belts swept as clean flat bands with pressed edges, sculpted ears, Cullet's hair combed into swept locks, calmer quilting on Hedgerow's coat
