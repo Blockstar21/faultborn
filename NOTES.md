@@ -79,3 +79,4 @@ A real phone, a real controller, a real headset, and real frame rates.
 - **Visual round 45:** The evening sky has lit cloud banks and high wind-drawn streaks, with a cheaper version on phones.
 - **Visual round 46:** Headset hands: whole thumbs on every glove, natural finger creases, and forearms whose ends sink into shadow.
 - **Visual round 46b:** Headset forearms keep a solid, shaded end.
+- **Visual round 47:** Hedgerow's hedge is a blackthorn: crooked forked stems, thorns, small leaves and white blossom, with a lighter build on phones.
