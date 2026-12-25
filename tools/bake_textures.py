@@ -212,6 +212,26 @@ def smoke(): # 4 billowing puffs with baked light from above (rg = light, a = de
             a=R.random()*6.28; r=R.random()**.6*.52; s=.16+R.random()*.22; x0,y0=np.cos(a)*r,np.sin(a)*r; d=1-np.hypot(xx-x0,yy-y0)/s; D=np.maximum(D,ss(0,.9,d)); H=np.maximum(H,np.sqrt(np.clip(d,0,1))*s*2)
         n=k.n01(1.8,2,90,seed=50+q); D=np.clip(D*1.15-(1-n)*.75,0,1)*ss(1.,.62,np.hypot(xx,yy)); H=k.blur(H+n*.35,2.2); gy=np.roll(H,-3,0)-np.roll(H,3,0); gx=np.roll(H,-3,1)-np.roll(H,3,1); L=np.clip(.62+gy*2.6-gx*.8+n*.18-.1,0,1); oy,ox=(q//2)*256,(q%2)*256; A[oy:oy+256,ox:ox+256,:3]=L[...,None]; A[oy:oy+256,ox:ox+256,3]=ss(0,.85,D)
     Image.fromarray((A*255).astype(np.uint8)).save(f'{out}/smoke.png')
+def spray(): # 4 bursts of water: r = how thick, gb = which way the surface leans. The shader eats away the thin parts, so sheets tear into strings and drops
+    A=np.zeros((512,512,3))
+    for q in range(4):
+        N=512; k=K(N); yy,xx=(k.Y-256)/256,(k.X-256)/256; R=np.random.default_rng(70+q); H=np.zeros((N,N)); n=k.n01(2.0,2,60,seed=80+q)
+        def blob(x,y,s,v):
+            c0,c1=int((x+1)*256),int((y+1)*256); w=int(s*256*3)+2; a,b,c,d=max(c1-w,0),min(c1+w,N),max(c0-w,0),min(c0+w,N)
+            if a<b and c<d: H[a:b,c:d]+=v*np.exp(-((xx[a:b,c:d]-x)**2+(yy[a:b,c:d]-y)**2)/(s*s))
+        fan=[6.28,2.3,6.28,1.5][q]; mid=[0,-1.57,0,-1.57][q]; ox,oy=[(0,0),(0,.62),(0,0),(0,.72)][q]; m=[34,30,0,20][q]
+        for j in range(m): # strings of water thrown out from the middle, beading as they thin
+            a=mid+(R.random()-.5)*fan; L=(.35+.55*R.random())*[.95,1.5,1,1.6][q]; w=.030+.030*R.random(); b=(R.random()-.5)*.5; ph=R.random()*6
+            for t in np.linspace(0,1,54):
+                an=a+b*t*t; r=.06+L*t; bead=.55+.45*np.sin(t*24+ph)*t; blob(ox+np.cos(an)*r,oy+np.sin(an)*r,w*(1-.62*t)*(.75+.4*bead),(.42-.18*t)*bead)
+            blob(ox+np.cos(a+b)*(.06+L)*1.02,oy+np.sin(a+b)*(.06+L)*1.02,w*(.55+.4*R.random()),.75)
+        if q==2: # a torn sheet
+            r=np.hypot(xx,yy*1.15)+(k.n01(2.2,1,20,seed=93)-.5)*.7; d,d2,_,_=k.worley(9,1,5,.35); H+=ss(.74,.40,r)*(.30+.75*ss(.30,.02,d2-d)+.35*n)
+        for j in range([46,40,40,60][q]):
+            a=mid+(R.random()-.5)*fan*1.15; r=(.25+.7*R.random()**.7)*[1,1.5,.95,1.6][q]; blob(ox+np.cos(a)*r,oy+np.sin(a)*r,.010+.026*R.random()**2,.9)
+        H=H*(.55+.9*n)*ss(1.,.86,np.maximum(np.abs(xx),np.abs(yy))); H=1-np.exp(-H*1.5); S=k.blur(H,1.6); gx=(np.roll(S,-2,1)-np.roll(S,2,1)); gy=(np.roll(S,-2,0)-np.roll(S,2,0))
+        C=np.dstack([H,np.clip(.5-gx*1.5,0,1),np.clip(.5+gy*1.5,0,1)]); C=C.reshape(256,2,256,2,3).mean((1,3)); oy2,ox2=(q//2)*256,(q%2)*256; A[oy2:oy2+256,ox2:ox2+256]=C
+    Image.fromarray((np.clip(A,0,1)*255).astype(np.uint8)).save(f'{out}/spray.jpg',quality=92,subsampling=0)
 def decal(): # 4 marks: cracked stone, scorch, wet splash, root scar
     A=np.zeros((512,512,4)); k=K(256); yy,xx=(k.Y-128)/128,(k.X-128)/128; r=np.hypot(xx,yy); n=k.n01(1.7,3,90,seed=3); th=np.arctan2(yy,xx)
     d,d2,_,_=k.worley(6,1,7,.2); cr=ss(.07,.0,(d2-d)*(.5+r*1.4))*ss(1.,.35,r+(n-.5)*.4); A[0:256,0:256,:3]=col(22,20,22); A[0:256,0:256,3]=np.maximum(cr,ss(.34,.05,r+(n-.5)*.3)*.75)
@@ -219,7 +239,7 @@ def decal(): # 4 marks: cracked stone, scorch, wet splash, root scar
     s=ss(.62,.50,r+(n-.5)*.8); A[256:,0:256,:3]=col(28,34,38); A[256:,0:256,3]=s*.55
     ray=ss(.86,1.,np.abs(np.sin(th*4.5+(n-.5)*7)))*ss(1.,.4,r+(n-.5)*.4); A[256:,256:,:3]=col(48,38,26); A[256:,256:,3]=np.maximum(ray*.9,ss(.3,.1,r)*.8)
     Image.fromarray((np.clip(A,0,1)*255).astype(np.uint8)).save(f'{out}/decal.png')
-ALL=[cliff,pebble,floor,moss,ashlar,pave,bark,caustic,noise,cloth,folds,hide,water,smoke,plants,decal]
+ALL=[cliff,pebble,floor,moss,ashlar,pave,bark,caustic,noise,cloth,folds,hide,water,smoke,spray,plants,decal]
 if __name__=='__main__':
     todo=[f for f in ALL if len(sys.argv)<2 or f.__name__ in sys.argv[1:]]
     from concurrent.futures import ProcessPoolExecutor
