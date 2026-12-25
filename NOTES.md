@@ -65,3 +65,4 @@ A real phone, a real controller, a real headset, and real frame rates.
 - **Visual round 32:** Elbows bend at a point, forearms show veins, tendons and tanned skin, Millrace has a clean zipped collar, Plumbline's shirt no longer glares.
 - **Visual round 33:** Millrace's braid is three plaited locks with strands and a tied tail, and the ropes are laid cord.
 - **Visual round 34:** The bell hall floor is polished slate and red stone with brass inlay: a great star, rings and river lines, with true wet reflections.
+- **Visual round 35:** The waterfall and the weir fall in long torn strands over a thin glassy sheet, with softer spray.
