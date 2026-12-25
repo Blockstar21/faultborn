@@ -25,12 +25,12 @@ export function bodyPrims(o) {
   const w = o.w || 0, sh = o.sh ?? 1, f = o.female ? 1 : 0; // w = cloth thickness
   const T = table([[.80, .150 + .012 * f, .112, -.008], [.86, .163 + .012 * f, .122, -.012], [.93, .165 + .012 * f, .122, -.010], [1.00, .152, .110, -.002], [1.08, .140 - .018 * f, .103 + (o.belly || 0) * .8, .004 + (o.belly || 0) * .5], [1.17, .150 - .020 * f, .106 + (o.belly || 0), .004 + (o.belly || 0) * .5], [1.27, .170 - .014 * f, .116 + .012 * f, .004 + .008 * f], [1.35, .180 * sh - .014 * f, .115 + .004 * f, .0], [1.41, .165 * sh - .01 * f, .098, -.008], [1.455, .105, .078, -.016], [1.50, .062, .060, -.018], [1.54, .054, .054, -.012]]);
   const torso = (x, y, z) => { const t = T(y), rx = t[1] + w, rz = t[2] + w, p = 2.35; const q = Math.pow(Math.pow(Math.abs(x) / rx, p) + Math.pow(Math.abs(z - t[3]) / rz, p), 1 / p); let d = (q - 1) * Math.min(rx, rz) * .92; const top = o.top ?? 1.5, bot = o.hem ?? .84; d = smax(d, y - top, .02); d = smax(d, bot - y, .015); return d };
-  const L = [{ b: torsoBones, d: torso, k: 0, id: 'torso', s: .03 }];
+  const L = [{ b: torsoBones, d: torso, k: 0, id: 'torso', s: .042 }];
   const ar = o.arm || .0, aw = o.aw ?? w, lw = o.lw ?? w;
   for (const s of [1, -1]) { const S = s > 0 ? 'L' : 'R', m = p => [p[0] * s, p[1], p[2]]; const a = J.armL, e = J.foreL, h = J.handL; const a0 = [(a[0] - .035) * sh, a[1] - .008, a[2]];
     const up = cap(m(a0), m(e), .058 + ar + aw, .043 + ar + aw), fo = cap(m(e), m([mix(e[0], h[0], o.sleeve ?? .93), mix(e[1], h[1], o.sleeve ?? .93), mix(e[2], h[2], .93)]), .043 + ar + aw, (o.cuff ?? .034) + aw);
     const at = t => m([mix(e[0], h[0], t), mix(e[1], h[1], t), mix(e[2], h[2], t)]), bare = o.bare ? (g1 => { const c1 = cap(m(e), at(.28), .0385, .0425), c2 = cap(at(.28), at(1.0), .0425, .0255); return (x, y, z) => smin(c1(x, y, z), c2(x, y, z), .02) })() : null;
-    L.push({ b: B['arm' + S], d: up, k: .05, id: 'arm' }, { b: B['fore' + S], d: bare || fo, k: .02, id: 'arm' });
+    L.push({ b: B['arm' + S], d: up, k: .05, id: 'arm', s: .036 }, { b: B['fore' + S], d: bare || fo, k: .02, id: 'arm' });
     const hj = [.085, .90, -.004], kn = J.shinL, an = J.footL; const lc = o.leg ?? .012, kr = (o.knee ?? .058) + lw + lc * .6;
     L.push({ b: B['thigh' + S], d: cap(m(hj), m(kn), .088 + lw + .006 * f, kr), k: .035, id: 'leg', s: .035 }, { b: B['shin' + S], d: (() => { const c = cap(m(kn), m([an[0], .13, an[2] - .004]), kr, (o.ankle ?? .046) + lw * .6 + lc); return (x, y, z) => smax(c(x, y, z), (o.pantHem ?? .075) - y, .012) })(), k: .02, id: 'leg' }) }
   return L }

@@ -31,7 +31,7 @@ float ln(float d,float w){ return smoothstep(w,w*.35,abs(d)); } float h1(vec3 p)
 float rb(vec2 p,vec2 b,float r){ vec2 q=abs(p)-b+r; return length(max(q,0.))+min(max(q.x,q.y),0.)-r; }
 void pattern(vec3 p,vec3 n,float z,inout vec3 c,inout float ro,inout float gl){ float ax=abs(p.x);
  if(uKind<1.5){ // Millrace: a river suit with a bright current down each side
-  if(z<1.5){ float s=.112+.026*sin(p.y*15.+.6)+(p.y<.98?(.98-p.y)*.10-.01:0.); float cur=ax-s; if(ax<.24||p.y<1.){ float side=smoothstep(.0,.006,cur); c=mix(c,uAlt*dot(c,vec3(.5))*3.,side*(1.-step(1.36,p.y))*.92); float g=ln(cur,.0042)*step(p.y,1.38)*step(.2,p.y); gl=max(gl,g*(.75+.45*sin(p.y*34.-uT*3.4))); c*=1.-.45*ln(cur,.010); }
+  if(z<1.5){ float s=.112+.026*sin(p.y*15.+.6)+(p.y<.98?(.98-p.y)*.10-.01:0.); float cur=ax-s; if(ax<.24||p.y<1.){ float side=smoothstep(.0,.006,cur); side*=1.-smoothstep(.172,.176,ax-max(0.,1.22-p.y)*.35)*step(1.0,p.y); c=mix(c,uAlt*dot(c,vec3(.5))*3.,side*(1.-step(1.36,p.y))*.92); float g=ln(cur,.0042)*step(p.y,1.38)*step(.2,p.y); gl=max(gl,g*(.75+.45*sin(p.y*34.-uT*3.4))); c*=1.-.45*ln(cur,.010); }
    float w=sin(p.y*92.+sin(atan(p.x,p.z)*5.)*1.6); ro-=.10*smoothstep(.2,.9,w)*(1.-smoothstep(.0,.02,cur)); c*=1.-.16*smoothstep(.55,.98,w)*step(z,.5); float yk=p.y-1.405+ax*.32; c*=1.-.5*ln(yk,.004)*step(ax,.2); } }
  else if(uKind<2.5){ // Plumbline: canvas, seams, pockets, rust where the ropes rub
    if(z<.5&&p.z>0.){ float pl=abs(p.x+.004); c*=1.-.35*ln(pl-.013,.0016); float by=abs(fract((p.y-1.02)/.072)-.5)*.072; float bt=length(vec2(pl,by)); c=mix(c,vec3(.32,.24,.16)*(.7+.5*smoothstep(.0055,.0,abs(bt-.003))),smoothstep(.0066,.0056,bt)); c*=1.-.35*smoothstep(.0100,.0062,bt)*step(.0062,bt); c*=.80+.26*n3(p*vec3(11.,5.,11.)); c=mix(c,c*vec3(.80,.70,.56),smoothstep(1.16,1.0,p.y)*.5+smoothstep(.62,.85,n3(p*21.))*.22); }
@@ -42,7 +42,7 @@ void pattern(vec3 p,vec3 n,float z,inout vec3 c,inout float ro,inout float gl){ 
   if(z<.5){ float s=step(.5,fract(p.y*42.)); c*=mix(1.,.90,s); c*=1.-.35*ln(p.x,.003)*step(1.2,p.y); } }
  else if(uKind<4.5){ // Hedgerow: stitched vines along a quilted coat
   if(z>1.5&&z<2.5&&p.y<1.6&&length(p.xz)<.5&&p.y<1.45){ float a=atan(p.x,p.z); float band=p.y-.575; float v=band-.018*sin(a*13.); float lf=length(vec2(fract(a*13./3.1416+.25)-.5,(band+.0)*16.))-.20; float g=max(ln(v,.0042),smoothstep(.05,.0,lf)*step(abs(band),.05)); c=mix(c,uAlt,g*.85*step(abs(band),.06)); c*=.84+.30*n3(p*7.); }
-  if(z>9.5&&z<10.5){ float s=sin(p.y*120.+p.x*80.); c=mix(c,uAlt*.8,step(.75,fract(p.y*14.))*.55); c*=.88+.14*s; } }
+  if(z>9.5&&z<10.5){ float s=sin(p.y*120.+p.x*80.); float sb=smoothstep(.30,.27,abs(fract(p.y*26.)-.5))*step(p.y,1.335); c=mix(c,vec3(.30,.10,.045),sb*.75); c*=.90+.10*s; } }
  else { // the Toll: waxed cloth, rain and salt
   if(z>11.5&&z<12.5&&p.y>1.52&&p.z>.02){ // a caged flame behind smoked glass
    vec2 q=n.xy-gPv*.55; float r=length(n.xy); float s1=n3(vec3(q.x*3.,q.y*2.2-uT*3.6,uT*.7)), s2=n3(vec3(q.x*7.,q.y*5.-uT*6.2,3.+uT)); vec2 f=vec2(q.x+(s1-.5)*.62*smoothstep(-.5,.8,q.y)+(s2-.5)*.20,q.y+.10); float wd=.07+.36*sqrt(clamp(.80-f.y,0.,1.))*smoothstep(-.85,-.25,f.y); float d=abs(f.x)/wd; float I=exp(-d*d*1.5)*smoothstep(-.85,-.35,f.y)*smoothstep(1.05,.25,f.y); gl=.20+.10*s2+1.30*I; gHot=pow(I,2.2); float soot=smoothstep(.35,.95,n.y+(s1-.5)*.0+(n3(p*60.)-.5)*.5); gl*=1.-.55*soot; gl*=mix(1.,.45,smoothstep(.72,.98,r)); c=vec3(.10,.06,.03); ro=.08; }
