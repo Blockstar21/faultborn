@@ -53,3 +53,4 @@ A real phone, a real controller, a real headset, and real frame rates.
 - **Visual round 20:** In the headset you now see real forearms: Millrace's bare arms, Plumbline's rolled sleeves, Cullet's long gauntlets, Hedgerow's quilted cuffs. New app icon and share picture.
 - **Visual round 21:** Cullet's hair is swept locks instead of lumps, machined goggles, and Hedgerow's hat, sprig and bun remade with clean edges.
 - **Visual round 22:** Every ragged cuff, hem and strap is smooth now (the bone weights did not add up to one), shoulders fold like cloth, Hedgerow has a wrapped scarf with fringes, Plumbline a clean open collar.
+- **Visual round 23:** Loose stones along the river bank and path, two thousand curled fallen leaves, sticks.
