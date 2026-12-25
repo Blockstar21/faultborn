@@ -82,7 +82,7 @@ export function kitMaterial(spec) { const m = new T.MeshStandardMaterial({ verte
 #ifdef FORMF
   /* coming together out of the dust, feet first */ float fN=n3(vBP*vec3(15.,10.,15.))*.62+n3(vBP*44.)*.34, fE=uForm*2.35-vBP.y*.75-fN; if(fE<0.) discard;
 #endif
-  if(uVH>.5) diffuseColor.rgb*=mix(1.,.06,smoothstep(.150,.1885,vBP.z)); /* the cut end of the forearm sinks into shadow */
+  if(uVH>.5&&vBP.z>.09){ float ig=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))); if(ig<smoothstep(.094,.166,vBP.z)) discard; } /* your forearm thins away to nothing below the wrist */
  { vec3 w=pow(abs(normalize(vBN)),vec3(6.)); w/=w.x+w.y+w.z; float zz=floor(vZ+.5); float lea=step(2.5,zz)*step(zz,5.5)+step(uKind,3.5)*step(2.5,uKind)*step(1.5,zz)*step(zz,2.5); lea=min(lea,1.); float isk=step(5.5,zz)*step(zz,6.5); lea=max(lea,isk); vec3 p=vBP*(isk>.5?26.:mix(6.6,9.,lea)); vec3 px=dFdx(p),py=dFdy(p); vec3 a,b,c;
   if(lea>.5){ a=textureGrad(uHide,p.zy,px.zy,py.zy).xyz; b=textureGrad(uHide,p.xz+.37,px.xz,py.xz).xyz; c=textureGrad(uHide,p.xy+.71,px.xy,py.xy).xyz; } else { a=textureGrad(uCloth,p.zy,px.zy,py.zy).xyz; b=textureGrad(uCloth,p.xz+.37,px.xz,py.xz).xyz; c=textureGrad(uCloth,p.xy+.71,px.xy,py.xy).xyz; }
   // folds bunch where cloth bends: elbows, armpits, waist, knees, ankles
@@ -100,7 +100,7 @@ export function kitMaterial(spec) { const m = new T.MeshStandardMaterial({ verte
 #if NUM_DIR_LIGHTS > 0
  float w=dot(normal,directionalLights[0].direction); if(gSk>.01) reflectedLight.directDiffuse+=gSk*diffuseColor.rgb*under(normal,normalize(vViewPosition),directionalLights[0].direction,directionalLights[0].color,diffuseColor.rgb,gSh,.25); if(vM.w<-1.5) reflectedLight.directDiffuse+=diffuseColor.rgb*directionalLights[0].color*.10*saturate(-w);
 #endif
- if(uVH>.5){ float ct=mix(1.,.035,smoothstep(.146,.184,vBP.z)); reflectedLight.directDiffuse*=ct; reflectedLight.directSpecular*=ct; reflectedLight.indirectDiffuse*=ct; reflectedLight.indirectSpecular*=ct; } }`) }; m.customProgramCacheKey = () => 'kit'; return m }
+ if(uVH>.5) totalEmissiveRadiance+=uGlow*.10*smoothstep(.085,.150,vBP.z); }`) }; m.customProgramCacheKey = () => 'kit'; return m }
 const X = new V3(1, 0, 0), Y = new V3(0, 1, 0), Zz = new V3(0, 0, 1), eu = new T.Euler(); const a1 = new V3(), a2 = new V3(), a3 = new V3(), a4 = new V3(), a5 = new V3(), a6 = new V3(), a7 = new V3(), b1 = new V3(), b2 = new V3(), b3 = new V3(), b4 = new V3(), q1 = new Q(), q2 = new Q(), q3 = new Q(), q4 = new Q(), m1 = new T.Matrix4(), m2 = new T.Matrix4();
 const ez = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t) };
 const basis = (q, d, h) => { a5.copy(d).normalize(); a6.copy(h).addScaledVector(a5, -h.dot(a5)).normalize(); a7.crossVectors(a5, a6); return q.setFromRotationMatrix(m1.makeBasis(a5, a6, a7)) };
