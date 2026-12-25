@@ -11,10 +11,26 @@ C.lights_fragment_begin = C.lights_fragment_begin.replace('directLight.color *= 
 #endif`);
 // haze pools low over the water, drifts, and glows toward the sun
 const live = v => { v.clone = () => v; return v }; // every material reads the same values, so they can change while you play
-export const HAZE = { uFogSun: { value: live(new T.Color()) }, uFogDir: { value: live(new T.Vector3(0, 1, 0)) }, uFogP: { value: live(new T.Vector2(0, 1)) }, uFogN: { value: null } };
+export const HAZE = { uFogSun: { value: live(new T.Color()) }, uFogDir: { value: live(new T.Vector3(0, 1, 0)) }, uFogP: { value: live(new T.Vector2(0, 1)) }, uFogN: { value: null }, uLamp: { value: [0, 1, 2, 3].map(() => live(new T.Vector4(0, -99, 0, 0))) } };
 export const hazeNoise = t => { HAZE.uFogN.value = live(t); for (const k in T.ShaderLib) if (T.ShaderLib[k].uniforms.uFogN) T.ShaderLib[k].uniforms.uFogN.value = t };
-C.fog_pars_vertex = '#ifdef USE_FOG\n varying vec3 vFogP;\n#endif'; C.fog_vertex = '#ifdef USE_FOG\n vFogP = mvPosition.xyz;\n#endif';
-C.fog_pars_fragment = '#ifdef USE_FOG\n uniform vec3 fogColor; varying vec3 vFogP; uniform float fogDensity; uniform vec2 uFogP; uniform vec3 uFogSun, uFogDir; uniform sampler2D uFogN;\n#endif';
+// the four lanterns nearest you light what stands near them, worked out at each corner so it costs next to nothing
+C.fog_pars_vertex = `#ifdef USE_FOG
+ varying vec3 vFogP;
+#ifdef STANDARD
+ varying float vLampL; uniform vec4 uLamp[4];
+#endif
+#endif`; C.fog_vertex = `#ifdef USE_FOG
+ vFogP = mvPosition.xyz;
+#ifdef STANDARD
+ vLampL=0.; { vec3 nn=normalize(transformedNormal); for(int i=0;i<4;i++){ vec3 l=(viewMatrix*vec4(uLamp[i].xyz,1.)).xyz-mvPosition.xyz; float d2=dot(l,l); vLampL+=uLamp[i].w*max(dot(nn,l)*inversesqrt(d2+.01)*.82+.18,0.)/(1.+d2*.42)*smoothstep(130.,25.,d2); } }
+#endif
+#endif`;
+C.lights_fragment_end += `
+#if defined(USE_FOG) && defined(STANDARD)
+ reflectedLight.directDiffuse+=vLampL*vec3(1.,.56,.24)*BRDF_Lambert(material.diffuseColor);
+#endif
+`;
+C.fog_pars_fragment = '#ifdef USE_FOG\n#ifdef STANDARD\n varying float vLampL;\n#endif\n uniform vec3 fogColor; varying vec3 vFogP; uniform float fogDensity; uniform vec2 uFogP; uniform vec3 uFogSun, uFogDir; uniform sampler2D uFogN;\n#endif';
 C.fog_fragment = `#ifdef USE_FOG
  { float fd=length(vFogP); vec3 dv=vFogP/max(fd,.001); vec3 wd=(vec4(dv,0.)*viewMatrix).xyz; vec3 wp=cameraPosition+wd*fd; float hf=exp(-max(wp.y+1.5,0.)*.16)*.75+exp(-max(cameraPosition.y+1.5,0.)*.16)*.25; float n=texture2D(uFogN,wp.xz*.017+vec2(uFogP.x*.006,uFogP.x*.003)).r*.6+texture2D(uFogN,wp.zx*.043-vec2(uFogP.x*.011,0.)).g*.4; float dn=fogDensity*(.55+uFogP.y*hf*(.4+2.2*smoothstep(.30,.72,n))); float ff=1.-exp(-dn*fd-fogDensity*fogDensity*fd*fd*.35); float s=pow(max(dot(wd,uFogDir),0.),5.); gl_FragColor.rgb=mix(gl_FragColor.rgb,mix(fogColor,uFogSun,s*.8),ff); }
 #endif`;

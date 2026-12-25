@@ -46,3 +46,4 @@ A real phone, a real controller, a real headset, and real frame rates.
 - **Visual round 13:** leather straps and belts swept as clean flat bands with pressed edges, sculpted ears, Cullet's hair combed into swept locks, calmer quilting on Hedgerow's coat
 - **Visual round 14:** a live flame behind the enemies' glass, stitched and creased waxed cloth, proper boots with welts, laces and cuffs, and single hairs now sit on the brows and lashes
 - **Visual round 15:** ivy that climbs the rock and trails from the bridge and the hall, more ferns and grass, and a fifth less to draw on phones
+- **Visual round 16:** lantern light falls on the ground, the stone, the leaves and the people near it, and each lantern glows in the damp air
