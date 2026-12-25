@@ -167,3 +167,4 @@ A real phone, a real controller, a real headset, and real frame rates.
 - **Visual round 131:** Your own hero never breaks into dots, sideways or upright, however close the camera comes; short messages keep clear of the talk box on upright phones, and markers keep clear of the text at the top.
 - **Visual round 132:** The Tollmaster's three attacks each look like themselves: an overhead slam, a flat sweep from the hip, and a raised maul with seven sparks gathering round the bell before they fly. Timing and damage are unchanged.
 - **Visual round 133:** Heroes feel a blow: from the front they double over with a hand to the ribs and the other arm out, from behind the chest goes out and both arms fly wide.
+- **Visual round 134:** Changing hero wakes their gift: a ring of water, weight, fire or leaves turns round the hero you become (fx.wake). The burst hint goes away once the button stops glowing.
