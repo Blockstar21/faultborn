@@ -19,7 +19,7 @@ C.fog_fragment = `#ifdef USE_FOG
  { float fd=length(vFogP); vec3 dv=vFogP/max(fd,.001); vec3 wd=(vec4(dv,0.)*viewMatrix).xyz; vec3 wp=cameraPosition+wd*fd; float hf=exp(-max(wp.y+1.5,0.)*.16)*.75+exp(-max(cameraPosition.y+1.5,0.)*.16)*.25; float n=texture2D(uFogN,wp.xz*.017+vec2(uFogP.x*.006,uFogP.x*.003)).r*.6+texture2D(uFogN,wp.zx*.043-vec2(uFogP.x*.011,0.)).g*.4; float dn=fogDensity*(.55+uFogP.y*hf*(.4+2.2*smoothstep(.30,.72,n))); float ff=1.-exp(-dn*fd-fogDensity*fogDensity*fd*fd*.35); float s=pow(max(dot(wd,uFogDir),0.),5.); gl_FragColor.rgb=mix(gl_FragColor.rgb,mix(fogColor,uFogSun,s*.8),ff); }
 #endif`;
 for (const k of ['standard', 'physical', 'basic', 'lambert', 'phong', 'sprite', 'points']) if (T.ShaderLib[k]) Object.assign(T.ShaderLib[k].uniforms, HAZE);
-export const TIMES = { gold: { dir: [-.40, .52, .74], sun: '#ffc896', k: 5.4, zen: '#33609a', hor: '#ecc39a', gnd: '#3d3f45', fog: '#a3aab0', fsun: '#ffcf9c', amb: 1.0, cl: .46, dens: .0062, exp: 1.4, low: 1 } };
+export const TIMES = { gold: { dir: [-.40, .52, .74], sun: '#ffc896', k: 5.4, zen: '#33609a', hor: '#ecc39a', gnd: '#3d3f45', fog: '#a3aab0', fsun: '#ffcf9c', amb: 1.45, cl: .46, dens: .0052, exp: 1.46, low: 1 } };
 const V = `varying vec3 vD; void main(){ vD=normalize(position); vec4 p=projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position,1.); gl_Position=p.xyww; }`;
 const F = `varying vec3 vD; uniform vec3 uZ,uH,uG,uS,uC,uFg; uniform vec3 uSun; uniform float uCl,uT,uEnv;
 float h(vec2 p){ p=fract(p*vec2(123.34,345.45)); p+=dot(p,p+34.345); return fract(p.x*p.y); } float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }

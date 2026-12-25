@@ -93,19 +93,28 @@ def plants(): # atlas 1024: fir bough | fern frond / grass and reeds | ivy and h
         if vein: d.line([(x,y),(x+np.cos(a)*L*.92,y+np.sin(a)*L*.92)],fill=(*[int(min(255,q*1.25+12)) for q in c],255),width=max(1,int(w*.13)))
     C=lambda b,j=.28:np.array(b)*(1-j/2+R.random()*j)
     # fir bough: stem from the bottom middle, twigs either side, needles all along
-    def twig(x,y,a,L,dep):
-        n=int(L/(3.0*S)); P=[]; 
-        for i in range(n+1): t=i/max(1,n); P.append((x+np.cos(a)*L*t,y+np.sin(a)*L*t+L*.06*t*t)); 
-        d.line(P,fill=(86,66,46,255),width=int(2.4*S))
+    def needles(P,dep,nl0,dens=2):
+        n=len(P)
         for i,(px,py) in enumerate(P):
-            t=i/max(1,n); nl=(13+5*R.random())*S*(1-.55*t**3)
-            for s in(1,-1):
-                for _ in range(2): aa=a+s*(.62+R.random()*.35); c=C([(44,74,48),(56,90,54),(70,104,62),(38,62,44)][R.integers(4)],.3)*dep*(1+.35*t); d.line([(px,py),(px+np.cos(aa)*nl,py+np.sin(aa)*nl)],fill=(*[int(q) for q in c],255),width=int(1.9*S))
-    x0,y0=256*S,505*S
-    for i in range(18):
-        t=i/17; y=y0-t*440*S; x=x0+np.sin(t*2)*10*S
-        for s in(1,-1): twig(x,y,-np.pi/2+s*(1.10-.55*t),(205*np.sin(np.pi*(.16+.76*t))**.75+16)*S*(.86+.2*R.random()),.72+.4*t)
-    twig(x0+np.sin(2)*10*S,y0-440*S,-np.pi/2,48*S,1.1); d.line([(x0+np.sin(t*2)*10*S,y0-t*445*S) for t in np.linspace(0,1,24)],fill=(92,70,50,255),width=5*S)
+            t=i/max(1,n-1); a=np.arctan2(P[min(i+1,n-1)][1]-P[max(i-1,0)][1],P[min(i+1,n-1)][0]-P[max(i-1,0)][0]); nl=nl0*(.75+.5*R.random())*S*(1-.5*t**4)
+            for q in(1,-1):
+                for _ in range(dens): aa=a+q*(.35+R.random()*.75); c=C([(34,58,44),(44,72,50),(56,84,54),(74,100,60),(40,62,56)][R.integers(5)],.35)*dep*(.82+.45*t+.25*R.random()); d.line([(px,py),(px+np.cos(aa)*nl,py+np.sin(aa)*nl)],fill=(*[int(np.clip(q2,0,255)) for q2 in c],255),width=int((1.3+R.random()*.8)*S))
+    def twig(x,y,a,L,dep,sub=True):
+        n=max(3,int(L/(2.6*S))); P=[]; b=(R.random()-.5)*.9; px,py=x,y
+        for i in range(n+1): P.append((px,py)); aa=a+b*(i/n)+(R.random()-.5)*.16; px+=np.cos(aa)*L/n; py+=np.sin(aa)*L/n
+        if sub:
+            for q in(1,-1):
+                for u in np.arange(.18+R.random()*.1,.86,.17+R.random()*.06):
+                    j=int(u*n); twig(*P[j],a+b*u+q*(.62+R.random()*.35),L*(.46-.32*u)*(.7+.6*R.random()),dep*(.86+.2*R.random()),False)
+        d.line(P,fill=(82,64,46,255),width=int((2.6 if sub else 1.6)*S)); needles(P,dep,9 if sub else 8,2)
+    x0,y0=256*S,508*S; SP=[(x0+np.sin(t*2.4)*13*S+np.sin(t*9)*3*S,y0-t*462*S) for t in np.linspace(0,1,60)]
+    order=[]; 
+    for s in(1,-1):
+        t=.05
+        while t<.97: order.append((t,s)); t+=.050+R.random()*.040
+    for t,s in sorted(order):
+        x,y=SP[int(t*59)]; L=(178*np.sin(np.pi*(.20+.70*t))**.9*(.58+.62*R.random())+12)*S; twig(x,y,-np.pi/2+s*(1.02-.46*t+(R.random()-.5)*.28),L,.70+.42*t+(R.random()-.5)*.2)
+    needles(SP,.85,10,2); d.line(SP,fill=(84,64,46,255),width=int(4.4*S)); twig(*SP[-1],-np.pi/2,26*S,1.15,False)
     # fern frond
     for i in range(21):
         t=i/20; y=(505-470*t)*S; x=(768+np.sin(t*2)*12)*S; L=(190*np.sin(np.pi*(.10+.88*t))**.8+4)*S

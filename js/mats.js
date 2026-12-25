@@ -62,6 +62,6 @@ function make(low) { const D = low ? '#define LOW\n' : '';
  { vec4 wp=modelMatrix*instanceMatrix*vec4(position,1.); float a=aL.x*uWind; transformed.x+=(sin(uTime*1.3+wp.x*.35+wp.z*.27)+.5*sin(uTime*3.1+wp.y*1.3+wp.z*1.1))*a; transformed.z+=(cos(uTime*1.1+wp.z*.4+wp.y*.2)+.5*sin(uTime*3.7+wp.x*1.7))*a; vL=aL; vT=iTint; }`); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vL,vT;').replace('#include <color_fragment>', 'diffuseColor.rgb*=vT*vL.y;').replace('#include <normal_fragment_begin>', 'vec3 normal=normalize(vNormal); vec3 nonPerturbedNormal=normal;').replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
  reflectedLight.indirectDiffuse*=vL.y;
 #if NUM_DIR_LIGHTS > 0
- { float b=pow(saturate(dot(normalize(vViewPosition),-directionalLights[0].direction)),3.); reflectedLight.directDiffuse+=diffuseColor.rgb*directionalLights[0].color*(.05+b*.35)*vL.y; }
+ { float b=pow(saturate(dot(normalize(vViewPosition),-directionalLights[0].direction)),3.); reflectedLight.directDiffuse+=diffuseColor.rgb*vec3(.86,1.,.62)*directionalLights[0].color*(.05+b*.24)*vL.y*(.25+.75*gSh); }
 #endif`) }; lf.customProgramCacheKey = () => 'leaf' }
 MAT.crack = { value: 0 }; MAT.mirror = { value: null }; MAT.mirrorPool = { value: 0 }; MAT.mirrorHall = { value: 0 }; MAT.res = { value: new T.Vector2(1, 1) };
