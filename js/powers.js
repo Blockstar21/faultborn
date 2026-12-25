@@ -14,7 +14,7 @@ export class Hero extends Actor {
   endGuard() { if (this.guardT < 0) return; this.guardT = -1; this.kit.unguard?.() }
   onHurt(n) { this.mend = 0; if (this.isPlayer) { this.g.hud.hurt(n); this.g.snd.play('hurt', null); this.g.input.rumble(.7, 140) } }
   die() { this.letGo(false); this.endGuard(); this.downT = 0; if (this.isPlayer) this.g.snd.play('down', null) }
-  revive(k = .5) { if (this.st !== 'dead') return; this.st = 'ok'; this.hp = this.max * k; L.keep(this.pos, this.r); this.pos.y = floorAt(this.pos.x, this.pos.z); if (this.body.dead) { this.body.getUp(this.yaw); this.pos.copy(this.body.root.position); L.keep(this.pos, this.r); this.pos.y = floorAt(this.pos.x, this.pos.z) } this.vel.set(0, 0, 0); this.kb.set(0, 0, 0); this.inv = 1.6; this.stT = 0; this.g.fx.heal(this.pos); this.g.snd.play('up', this.pos) }
+  revive(k = .5) { if (this.st !== 'dead') return; this.st = 'ok'; this.hp = this.max * k; L.keep(this.pos, this.r); this.pos.y = floorAt(this.pos.x, this.pos.z); if (this.body.dead) { this.body.getUp(this.yaw); this.pos.copy(this.body.root.position); L.keep(this.pos, this.r); this.pos.y = floorAt(this.pos.x, this.pos.z) } this.vel.set(0, 0, 0); this.kb.set(0, 0, 0); this.inv = 1.6; this.stT = 0; this.g.fx.heal(this.pos, 1); this.g.snd.play('up', this.pos) }
   // where the hands are. In a headset they are your own
   hand(s, v) { const h = this.g.vrHand?.(this, s, v); if (h) return h; return this.body.handPos(s, v) }
   // what the grabbing hand points at: in a headset that hand aims for itself

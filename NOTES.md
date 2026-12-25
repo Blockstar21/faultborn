@@ -142,3 +142,4 @@ A real phone, a real controller, a real headset, and real frame rates.
 - **Visual round 106:** Plumbline's lift brings the loose stones up too: chips climb off the ground, circle whoever is held and drop when they are let go.
 - **Visual round 107:** Damage shows on the Toll: bells and plates crack further as they weaken, light burns through the gaps, pieces break away and the boss vents steam.
 - **Visual round 108:** Whoever is set alight burns: fire runs up the cloth in ragged tongues over charred patches, with smoke and sparks; Hedgerow's seeds split into leaf and Cullet's beads burst into running gobs.
+- **Visual round 109:** Teammates kneel beside the fallen and pass strength across from their hands, the fallen stir and try to rise, and healing climbs round them as motes and young leaves.
