@@ -64,7 +64,7 @@ export function kitMaterial(spec) { const m = new T.MeshStandardMaterial({ verte
 #endif
  vBx=normalMatrix*(bm*vec3(1.,0.,0.)); vBy=normalMatrix*(bm*vec3(0.,1.,0.)); vBz=normalMatrix*(bm*vec3(0.,0.,1.));`);
     s.fragmentShader = (CHEAP ? '#define LOW\n' : '') + s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vM; varying float vZ; varying vec3 vBP,vBN,vBx,vBy,vBz; uniform sampler2D uCloth,uFold,uHide; uniform vec3 uAlt,uGlow,uRim,uBr; uniform float uKind,uPow,uHit,uT,uVH,uHair; vec3 gN3,gF3; float gHg=0.,gMe=0.; float gGl=0.,gRo,gSk,gHot=0.,gHr=0.; vec2 gPv=vec2(0.);\n' + SKIN + WORN + PATTERN.replace('void pattern', HANDS + 'void pattern')).replace('#include <color_fragment>', `#include <color_fragment>
-  if(uVH>.5){ vec2 g=gl_FragCoord.xy; float r=fract(52.9829189*fract(dot(floor(g),vec2(.06711056,.00583715)))); if(vBP.z>.118+.066*r) discard; } /* the forearm fades out before its cut end */
+  if(uVH>.5) diffuseColor.rgb*=mix(1.,.06,smoothstep(.150,.1885,vBP.z)); /* the cut end of the forearm sinks into shadow */
  { vec3 w=pow(abs(normalize(vBN)),vec3(6.)); w/=w.x+w.y+w.z; float zz=floor(vZ+.5); float lea=step(2.5,zz)*step(zz,5.5)+step(uKind,3.5)*step(2.5,uKind)*step(1.5,zz)*step(zz,2.5); lea=min(lea,1.); float isk=step(5.5,zz)*step(zz,6.5); lea=max(lea,isk); vec3 p=vBP*(isk>.5?26.:mix(6.6,9.,lea)); vec3 px=dFdx(p),py=dFdy(p); vec3 a,b,c;
   if(lea>.5){ a=textureGrad(uHide,p.zy,px.zy,py.zy).xyz; b=textureGrad(uHide,p.xz+.37,px.xz,py.xz).xyz; c=textureGrad(uHide,p.xy+.71,px.xy,py.xy).xyz; } else { a=textureGrad(uCloth,p.zy,px.zy,py.zy).xyz; b=textureGrad(uCloth,p.xz+.37,px.xz,py.xz).xyz; c=textureGrad(uCloth,p.xy+.71,px.xy,py.xy).xyz; }
   // folds bunch where cloth bends: elbows, armpits, waist, knees, ankles
