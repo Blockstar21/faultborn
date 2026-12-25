@@ -38,3 +38,4 @@ A real phone, a real controller, a real headset, and real frame rates.
 - **Visual round 5:** standing: weight on one leg, shifting now and then, with a way of standing for each hero; the four grouped on the title screen
 - **Visual round 6:** hands with nails, knuckles and veins, flat leather straps, finer sculpting on all six bodies
 - **Visual round 7:** old bronze, iron and wood worked out in the material: hammer marks, green patina, rust, grain; new shields and buckles
+- **Visual round 8:** ground and rock painted again: broken slate faces, stones half sunk in silt, puddles on the paths

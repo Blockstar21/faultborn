@@ -20,6 +20,13 @@ class K:
             for b in(-1,0,1):
                 jx=(ix+a)%k; jy=(iy+b)%k; d=np.hypot(px[jx,jy]+(ix+a-jx)-cx,py[jx,jy]+(iy+b-jy)-cy); m=d<d1; d2=np.where(m,d1,np.minimum(d2,d)); ids=np.where(m,idv[jx,jy],ids); sz=np.where(m,size[jx,jy],sz); d1=np.where(m,d,d1)
         return d1,d2,ids,sz
+    def facets(s,ky,kx,seed,warp=.25,band=30): # broken rock: every cell a face with its own tilt. gives height, distance to the nearest crack, a number per face
+        N=s.N; r=np.random.default_rng(seed); gy,gx=np.meshgrid(np.arange(ky),np.arange(kx),indexing='ij'); py=gy+.5+(r.random((ky,kx))-.5)*.95; px=gx+.5+(r.random((ky,kx))-.5)*.95; idv=r.random((ky,kx)); ty=r.normal(size=(ky,kx)); tx=r.normal(size=(ky,kx))
+        cy=(s.Y/N*ky+s.spec(2.6,1,band,seed=seed+1)*warp)%ky; cx=(s.X/N*kx+s.spec(2.6,1,band,seed=seed+2)*warp)%kx; iy=cy.astype(int); ix=cx.astype(int); d1=np.full((N,N),9.); d2=d1.copy(); I=np.zeros((N,N)); H=I.copy()
+        for a in(-1,0,1):
+            for b in(-1,0,1):
+                jy=(iy+a)%ky; jx=(ix+b)%kx; vy=cy-(py[jy,jx]+(iy+a-jy)); vx=cx-(px[jy,jx]+(ix+b-jx)); d=np.hypot(vx,vy); m=d<d1; d2=np.where(m,d1,np.minimum(d2,d)); I=np.where(m,idv[jy,jx],I); H=np.where(m,vy*ty[jy,jx]+vx*tx[jy,jx]*.7+idv[jy,jx]*1.6,H); d1=np.where(m,d,d1)
+        return H,d2-d1,I
     def save(s,name,c,h,rough,k,q=86):
         gx=(np.roll(h,-1,1)-np.roll(h,1,1))*k; gy=(np.roll(h,-1,0)-np.roll(h,1,0))*k; l=np.sqrt(gx*gx+gy*gy+1); ro=np.clip(np.broadcast_to(rough,(s.N,s.N)),0,1)
         n=np.stack([-gx/l*.5+.5,gy/l*.5+.5,ro],-1)
@@ -32,15 +39,18 @@ import sys
 from PIL import ImageDraw, ImageFilter
 def crack(k,cells,seed,w=.02,warp=.12,mask=.5):
     a,b,_,_=k.worley(cells,1,seed,warp); return ss(w,0,b-a)*ss(mask,mask+.18,k.n01(2.2,1,30,seed=seed+9))
-def cliff(): # slate laid down in thin beds, split by joints, pale lichen on the faces
-    k=K(1024); a=k.n01(2.4,1,40,.5,1.3,seed=1); w2=k.n01(2.0,4,90,.4,1.4,seed=2); bed=(k.Y/1024*11+(a-.5)*2.6+(w2-.5)*.5); fr=bed-np.floor(bed); ib=np.floor(bed).astype(int); R=np.random.default_rng(8); off=R.random(400)[ib%200]
-    ledge=ss(0,.10,fr)*ss(1.,.72,fr); d,d2,i,z=k.worley(9,1,5,.30); j=ss(.05,0,d2-d)*ss(.35,.6,k.n01(2.,2,40,seed=12)); f=k.n01(1.1,24,seed=3); m=k.n01(1.6,8,160,.6,1.3,seed=4); h=a*2.2+off*1.9+ledge*1.5+m*1.5+f*.6-j*1.8+i*.7
-    c=mix(col(92,94,106),col(146,142,146),np.clip(off*.55+f*.35+m*.2,0,1)); c=mix(c,col(150,124,100),ss(.62,.85,k.n01(2.2,2,40,1.2,.5,seed=6))*.55); c=mix(c,col(172,176,158),ss(.64,.74,k.n01(1.5,10,200,seed=7))*ss(.4,.7,a)*.55); c*=(.58+.42*ledge)[...,None]*(1-.5*j)[...,None]*(.80+.32*f)[...,None]; k.save('cliff',c,h,.84-.12*off+.08*f,2.5)
-def pebble(): # river stones, big over small
-    k=K(1024); f=k.n01(1.,30,seed=3); c=np.ones((1024,1024,3))*col(70,66,58)*(.6+.6*f[...,None]); h=f*.6; ro=np.full((1024,1024),.9)
-    for kk,sd,th,rr in((52,1,.0,.44),(30,2,.28,.46),(17,6,.52,.48),(10,9,.76,.47)):
-        d,_,i,z=k.worley(kk,.9,sd,.10); r=rr*(.72+.4*z); on=i>th; s=np.sqrt(np.clip(1-(d/r)**2,0,1))*on; t=np.stack([.50+.34*z,.49+.32*((z*7)%1*.3+z*.7),.50+.30*z],-1)*(1+.12*np.stack([(z*13)%1-.5,(z*5)%1*.2,.5-(z*13)%1],-1)); t=t*(.80+.3*f[...,None]); H=h.min()+s*(1024/kk)*.115+.8; top=(s>0)&(H>h*.55); c=np.where(top[...,None],t*(.42+.58*s[...,None]),c*(1-.45*(ss(r*1.25,r,d)*on)[...,None])); h=np.where(top,np.maximum(h*.35+s*(1024/kk)*.12,s*(1024/kk)*.12),h); ro=np.where(top,.55+.25*(1-z),ro)
-    k.save('pebble',c,h+f*.25,ro,1.5)
+def cliff(): # beds of slate, broken into faces, stained by water and iron, lichen where it is dry
+    k=K(1024); w=k.n01(2.8,1,9,.5,1.3,seed=1)-.5; w2=k.n01(1.7,6,90,.5,1.5,seed=2)-.5; R=np.random.default_rng(8); y=k.Y/1024*9+w*2.4+w2*.35; ib=np.floor(y).astype(int); fr=y-ib; off=R.random(9)[ib%9]; cut=R.random(9)[(ib*5)%9]
+    step=off*2.4+ss(0,.16,fr)*ss(1.,.80,fr)*1.2-fr*(.8+cut); H1,e1,i1=k.facets(9,5,21,.10,7); H2,e2,i2=k.facets(24,11,33,.12,14); H3,e3,i3=k.facets(70,30,45,.14,30); f=k.n01(1.2,20,seed=3)-.5; m=k.n01(1.8,6,120,.6,1.3,seed=4)-.5
+    c1=ss(.05,.0,e1)*ss(.30,.60,k.n01(2.,2,30,seed=13)); c2=ss(.07,.0,e2)*ss(.45,.70,k.n01(2.,2,30,seed=12)); h=step*2.0+H1*3.0+H2*1.15+H3*.36+m*3.2+f*1.6-c1*2.4-c2*1.2; cav=h-k.blur(h,9); wide=h-k.blur(h,40); st=k.n01(2.2,2,40,1.4,.35,seed=6); li=k.n01(1.5,10,200,seed=7)
+    c=mix(col(96,97,104),col(150,146,142),np.clip(.34+off*.30+i1*.22+i2*.14+f*.5+m*.4,0,1)); c=mix(c,col(148,116,86),ss(.55,.80,st)*.55); c=mix(c,col(58,60,66),ss(.42,.22,st)*.45); c=mix(c,col(178,180,158),ss(.66,.76,li)*ss(-.5,1.5,wide)*.5); c*=np.clip(.86+cav*.085+wide*.030,.34,1.35)[...,None]*(1-.30*np.maximum(c1,c2*.8))[...,None]*(.90+.24*(k.n01(.6,80,seed=15)))[...,None]
+    k.save('cliff',c,h,np.clip(.80-.10*off+.12*f+.10*(cav<0),0,1),.95)
+def pebble(): # river stones, worn flat, half sunk in silt and grit
+    k=K(1024); f=k.n01(1.,30,seed=3); G=k.n01(2.2,2,60,seed=5); grit=k.n01(.5,120,seed=6); c=mix(col(74,64,52),col(112,100,82),np.clip(G*.8+f*.5-.15,0,1))*(.74+.5*grit[...,None]); h=G*5+f*1.3+grit*1.1; ro=np.full((1024,1024),.93)-.10*G
+    tones=np.array([[104,104,106],[128,122,114],[92,96,100],[140,128,110],[112,102,94],[84,86,88],[150,144,134],[108,112,108]],float)/255
+    for kk,sd,th,rr,wp in((74,1,.42,.40,.10),(40,2,.46,.44,.13),(21,6,.60,.47,.15),(11,9,.78,.48,.14)):
+        d,_,i,z=k.worley(kk,.75,sd,wp,kk*1.6); r=rr*(.66+.42*z); on=i>th; q=np.clip(d/r,0,1); dome=np.power(np.clip(1-q**2.6,0,1),.55); H=(dome*(1024/kk)*.085+2.2*(z-.35))*on+np.where(on,0,-9); t=tones[(z*997).astype(int)%8]*(.86+.34*k.n01(1.7,8,140,1.2,.8,seed=sd+40)[...,None])*(.90+.2*f[...,None]); H=H+G*3.2; top=on&(d<r)&(H>h-.3); edge=ss(1.0,.72,q); c=np.where(top[...,None],t*(.50+.50*edge[...,None]),c*(1-.42*(ss(r*1.28,r,d)*on)[...,None])); h=np.where(top,H+f*.5,h); ro=np.where(top,.60+.22*z,ro)
+    k.save('pebble',c,h,ro,1.05)
 def floor(): # forest floor: dark soil, needles, small leaves and twigs
     k=K(1024); S=2; W=1024*S; G=k.n01(2.4,seed=1); f=k.n01(1.0,30,seed=3); base=mix(col(58,46,34),col(96,78,56),np.clip(G*.8+f*.4-.2,0,1)); im=Image.fromarray((np.clip(base,0,1)*255).astype(np.uint8)).resize((W,W)); hm=Image.new('F',(W,W),0); d=ImageDraw.Draw(im); g=ImageDraw.Draw(hm); R=np.random.default_rng(4)
     def L(x,y,a,l,w,c,z):
