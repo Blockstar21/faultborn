@@ -159,3 +159,4 @@ A real phone, a real controller, a real headset, and real frame rates.
 - **Visual round 123:** Splashes are water, not white paper: see-through teal sheets, dark where they bend the light, froth in the thick of them and small bright glints on the ridges.
 - **Visual round 124:** Millrace's water shield stands up as one rolling, rounded wave instead of a row of points.
 - **Visual round 125:** Blows fold a body: the back curls round the hit, hips go back, the weapon drops. Hedgerow's seeds take root on whoever they strike, thorny shoots closing round them and then withering; loose water drops are clear.
+- **Visual round 126:** Plumbline's weight bears down on whoever it lands on: knees go, the back bows under it, then they heave themselves up again.
