@@ -99,3 +99,4 @@ A real phone, a real controller, a real headset, and real frame rates.
 - **Visual round 63:** The bell hall floor carries brass bells and sprigs between its spokes, and a sliver of rock no longer hovers on the skyline.
 - **Visual round 64:** Bronze has rain streaks, a thick verdigris crust and faint pitting, and the Tollmaster's bell carries a cast frieze.
 - **Visual round 65:** Hedgerow's hair is brushed back from the brow and the quilted coat sits cleanly under the scarf.
+- **Visual round 66:** Millrace's plait is made of hairs that follow each lock, and backlit grass no longer flares white.
