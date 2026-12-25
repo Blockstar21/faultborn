@@ -97,3 +97,4 @@ A real phone, a real controller, a real headset, and real frame rates.
 - **Visual round 61:** Cloth, leather, wood and bronze read their noise from a small table, so the same detail costs phones far less. Cullet's shirt stays tucked in.
 - **Visual round 62:** Lantern posts are forged iron with twists and scrolls, ivy trails down the cliffs, and shaded hollows show their rock.
 - **Visual round 63:** The bell hall floor carries brass bells and sprigs between its spokes, and a sliver of rock no longer hovers on the skyline.
+- **Visual round 64:** Bronze has rain streaks, a thick verdigris crust and faint pitting, and the Tollmaster's bell carries a cast frieze.
