@@ -88,3 +88,4 @@ A real phone, a real controller, a real headset, and real frame rates.
 - **Visual round 53:** Ferns taper to a point with lobed leaflets, and grass grows in tufts with folded blades and seed heads.
 - **Visual round 54:** Boulders wear moss caps that follow their shape, with pale veins and lichen on the bare stone.
 - **Visual round 55:** Warm light bounces off the sunlit wall into the shade, and phone subtitles stay clear of the buttons.
+- **Visual round 56:** Plumbline's harness sits over the jacket, and both his shirt and Cullet's have open turned-down collars.
