@@ -68,3 +68,4 @@ A real phone, a real controller, a real headset, and real frame rates.
 - **Visual round 35:** The waterfall and the weir fall in long torn strands over a thin glassy sheet, with softer spray.
 - **Visual round 36:** The river runs in long swells, with foam gathered in drifting rafts instead of specks.
 - **Visual round 37:** Shoulders and sleeves roll naturally into the back and chest on every hero and enemy; belts follow the waist.
+- **Visual round 37b:** The Toll's shoulder capes follow the new shoulders.
