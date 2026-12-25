@@ -35,3 +35,4 @@ A real phone, a real controller, a real headset, and real frame rates.
 - **Visual round 2:** faces sculpted again: cheekbones, eyelid folds, nostrils, smile lines, finer mesh
 - **Visual round 3:** hair and beards made of layered strands with their own shine, drawn only up close (js/hair.js)
 - **Visual round 4:** clothes: twill, leather grain and folds that gather at elbows, waist and knees (cloth.png, hide.jpg, folds.jpg)
+- **Visual round 5:** standing: weight on one leg, shifting now and then, with a way of standing for each hero; the four grouped on the title screen
