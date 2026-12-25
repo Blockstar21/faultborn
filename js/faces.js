@@ -1,5 +1,5 @@
 // Painted faces and hair for the sculpted heads, and the skin shader that brings them to life.
-import { T, rng, clamp, lerp } from './geo.js'; import { edge } from './hairline.js';
+import { T, rng, clamp, lerp, nearly } from './geo.js'; import { edge } from './hairline.js';
 // light under the skin: red travels furthest, so the edge of the sun and of a shadow turns warm, and thin places (ears, nostrils, fingers) glow with the sun behind them
 export const SKIN = `
 vec3 under(vec3 N,vec3 V,vec3 L,vec3 sun,vec3 col,float sh,float thin){ float w=dot(N,L); vec3 k=vec3(.42,.15,.07); vec3 d=max((w+k)/(1.+k),0.); d*=d*(1.+k*.6); d=max(d-saturate(w)*saturate(w)*(1.+k*.6)*.0-saturate(w),0.); vec3 s=pow(vec3(sh),vec3(.55,.95,1.2)); float b=pow(saturate(dot(V,-normalize(L+N*.35))),3.)*thin; return sun*.3183*(d*s*mix(vec3(1.),col,.75)*vec3(.95,.62,.5)+b*vec3(.85,.20,.09)*(.25+.75*sh)*(.3+col*.7)); }
@@ -47,7 +47,7 @@ vec3 expr(vec3 q,vec4 X){ float ax=abs(q.x), sd=q.x<0.?-1.:1., f=smoothstep(.030
  d+=vec3(sd*.0040,.0056,-.0008)*cm*X.w+vec3(0.,.0030,.0024)*ch*X.w; d+=vec3(sd*.0050,-.0022,-.0010)*cm*X.z+vec3(0.,.0026,.0018)*ch*X.z; d.y+=(ul*.0022-ll*.0026)*X.z; return d*f; }
 `;
 export function headMaterial(o, REG, K = 3) { const { map, bump } = paintHead(o, REG, K); const m = new T.MeshStandardMaterial({ map, bumpMap: bump, bumpScale: 1.05, roughness: .5, metalness: 0, envMapIntensity: .8 }); const u = m.userData.u = { uFace: { value: new T.Vector4() }, uExp: { value: new T.Vector4() }, uLip: { value: 0 }, uSkin: { value: new T.Color(o.skin) }, uRim: { value: new T.Color('#000') }, uGlowE: { value: new T.Color('#000') } };
-  m.onBeforeCompile = s => { Object.assign(s.uniforms, u); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform vec4 uFace,uExp; uniform float uLip; varying vec2 vMo; attribute float aE; varying float vE; varying vec3 vHq;\n' + EXPR).replace('#include <begin_vertex>', `#include <begin_vertex>
+  m.onBeforeCompile = s => { nearly(s); Object.assign(s.uniforms, u); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform vec4 uFace,uExp; uniform float uLip; varying vec2 vMo; attribute float aE; varying float vE; varying vec3 vHq;\n' + EXPR).replace('#include <begin_vertex>', `#include <begin_vertex>
  vE=aE; vHq=position; transformed+=expr(position-vec3(0.,1.655,.012),uExp);
  if(uFace.w>.001&&position.y>1.53&&position.y<1.5966&&position.z>.05){ float w=smoothstep(1.53,1.556,position.y)*exp(-position.x*position.x/.0012)*smoothstep(.05,.085,position.z)*uFace.w; transformed.y-=w*.0112; transformed.z-=w*.0024; }
  vMo=transformed.xy-vec2(0.,1.655); if(abs(uLip)>.01&&position.z>.05){ /* lips purse for an o, stretch for an e */ vec2 lp=vec2(position.x/.026,(position.y-1.5945)/.0150); float lg=exp(-dot(lp,lp)); float rd=max(uLip,0.), wd=max(-uLip,0.); transformed.x*=1.-lg*(.36*rd-.13*wd); transformed.z+=lg*(.0052*rd-.0012*wd); }`);

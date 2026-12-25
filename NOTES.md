@@ -125,3 +125,4 @@ A real phone, a real controller, a real headset, and real frame rates.
 - **Visual round 89:** Flying leaves are real leaves: midrib, veins, toothed edges, sun shining through; green from Hedgerow, rust and gold off the ground.
 - **Visual round 90:** Shots in flight: water twists and beads, thorn seeds are ribbed husks splitting with green, lamp fire is a clot of burning oil with sparks behind it.
 - **Visual round 91:** People and hair that are out of view are no longer drawn, which lightens the headset and phone in a crowded fight.
+- **Visual round 92:** Anyone right against the camera thins out instead of blocking the view; captions, markers and the objective no longer overlap on phones; all four heroes fit the upright title screen.
