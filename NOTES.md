@@ -165,3 +165,4 @@ A real phone, a real controller, a real headset, and real frame rates.
 - **Visual round 129:** When the camera is squeezed in close, as when you look up, it slips out past the shoulder and your hero stays solid beside the view instead of breaking into dots across it.
 - **Visual round 130:** A sprint looks like one: the body drives forward, arms pump further, heels come up and both feet leave the ground for longer.
 - **Visual round 131:** Your own hero never breaks into dots, sideways or upright, however close the camera comes; short messages keep clear of the talk box on upright phones, and markers keep clear of the text at the top.
+- **Visual round 132:** The Tollmaster's three attacks each look like themselves: an overhead slam, a flat sweep from the hip, and a raised maul with seven sparks gathering round the bell before they fly. Timing and damage are unchanged.
