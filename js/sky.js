@@ -6,14 +6,19 @@ C.tonemapping_pars_fragment = C.tonemapping_pars_fragment.replace(/vec3 CustomTo
 C.lights_fragment_begin = C.lights_fragment_begin.replace('directLight.color *= ( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap[ i ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowIntensity, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ] ) : 1.0;', `
 #if UNROLLED_LOOP_INDEX == 0
 		if ( receiveShadow ) { float sh = getShadow( directionalShadowMap[ 0 ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowIntensity, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ 0 ] );
+		float gp = 0.;
+		#ifdef USE_FOG
+			/* breaks in the cloud: slanting columns of real sunlight, dappled at the rim, that light the ground and whoever walks through */
+			{ vec3 wq = cameraPosition + ( vec4( vFogP, 0. ) * viewMatrix ).xyz; for ( int k = 0; k < 2; k ++ ) { vec3 q = wq - uGap[ k ].xyz; q -= uFogDir * dot( q, uFogDir ); float dn = length( q ) / max( uGap[ k ].w, .01 ); if ( dn < 1.4 ) gp = max( gp, smoothstep( 1., .74, dn + ( textureLod( uFogN, q.xy * .13 + q.zz * .09 + uFogP.x * .003, 1. ).r - .5 ) * 1.1 ) ); } sh = max( sh, gp ); }
+		#endif
 		#if NUM_DIR_LIGHT_SHADOWS > 1
 			DirectionalLightShadow s1 = directionalLightShadows[ 1 ]; sh = min( sh, getShadow( directionalShadowMap[ 1 ], s1.shadowMapSize, s1.shadowIntensity, s1.shadowBias, s1.shadowRadius, vDirectionalShadowCoord[ 1 ] ) );
 		#endif
-			directLight.color *= sh; gSh = sh; }
+			directLight.color *= sh * ( 1. + .75 * gp ); gSh = sh; }
 #endif`);
 // haze pools low over the water, drifts, and glows toward the sun
 const live = v => { v.clone = () => v; return v }; // every material reads the same values, so they can change while you play
-export const HAZE = { uFogSun: { value: live(new T.Color()) }, uFogDir: { value: live(new T.Vector3(0, 1, 0)) }, uFogP: { value: live(new T.Vector2(0, 1)) }, uFogN: { value: null }, uLamp: { value: [0, 1, 2, 3].map(() => live(new T.Vector4(0, -99, 0, 0))) } };
+export const HAZE = { uFogSun: { value: live(new T.Color()) }, uFogDir: { value: live(new T.Vector3(0, 1, 0)) }, uFogP: { value: live(new T.Vector2(0, 1)) }, uFogN: { value: null }, uLamp: { value: [0, 1, 2, 3].map(() => live(new T.Vector4(0, -99, 0, 0))) }, uGap: { value: [0, 1].map(() => live(new T.Vector4(0, -99, 0, 0))) } };
 export const hazeNoise = t => { HAZE.uFogN.value = live(t); for (const k in T.ShaderLib) if (T.ShaderLib[k].uniforms.uFogN) T.ShaderLib[k].uniforms.uFogN.value = t };
 // the four lanterns nearest you light what stands near them, worked out at each corner so it costs next to nothing
 C.fog_pars_vertex = `#ifdef USE_FOG
@@ -32,7 +37,7 @@ C.lights_fragment_end += `
  reflectedLight.directDiffuse+=vLampL*vec3(1.,.56,.24)*BRDF_Lambert(material.diffuseColor);
 #endif
 `;
-C.fog_pars_fragment = '#ifdef USE_FOG\n#ifdef STANDARD\n varying float vLampL;\n#endif\n uniform vec3 fogColor; varying vec3 vFogP; uniform float fogDensity; uniform vec2 uFogP; uniform vec3 uFogSun, uFogDir; uniform sampler2D uFogN;\n#endif';
+C.fog_pars_fragment = '#ifdef USE_FOG\n#ifdef STANDARD\n varying float vLampL;\n#endif\n uniform vec3 fogColor; varying vec3 vFogP; uniform float fogDensity; uniform vec2 uFogP; uniform vec3 uFogSun, uFogDir; uniform sampler2D uFogN;\n#ifdef STANDARD\n uniform vec4 uGap[2];\n#endif\n#endif';
 C.fog_fragment = `#ifdef USE_FOG
  { float fd=length(vFogP); vec3 dv=vFogP/max(fd,.001); vec3 wd=(vec4(dv,0.)*viewMatrix).xyz; vec3 wp=cameraPosition+wd*fd; float hf=exp(-max(wp.y+1.5,0.)*.16)*.75+exp(-max(cameraPosition.y+1.5,0.)*.16)*.25; float n=texture2D(uFogN,wp.xz*.017+vec2(uFogP.x*.006,uFogP.x*.003)).r*.6+texture2D(uFogN,wp.zx*.043-vec2(uFogP.x*.011,0.)).g*.4; float dn=fogDensity*(.55+uFogP.y*hf*(.4+2.2*smoothstep(.30,.72,n))); float ff=1.-exp(-dn*fd-fogDensity*fogDensity*fd*fd*.35); float s=pow(max(dot(wd,uFogDir),0.),5.); gl_FragColor.rgb=mix(gl_FragColor.rgb,mix(fogColor,uFogSun,s*.8),ff); }
 #endif`;
