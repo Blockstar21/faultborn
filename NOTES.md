@@ -39,3 +39,4 @@ A real phone, a real controller, a real headset, and real frame rates.
 - **Visual round 6:** hands with nails, knuckles and veins, flat leather straps, finer sculpting on all six bodies
 - **Visual round 7:** old bronze, iron and wood worked out in the material: hammer marks, green patina, rust, grain; new shields and buckles
 - **Visual round 8:** ground and rock painted again: broken slate faces, stones half sunk in silt, puddles on the paths
+- **Visual round 9:** falling water in fine strands with spray where it lands, foam lines on the river, loose crumbs of rock removed
