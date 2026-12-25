@@ -129,18 +129,25 @@ def plants(): # atlas 1024: fir bough | fern frond / grass and reeds | ivy and h
     for i in range(240):
         x=(256+(R.random()-.5)*260)*S; y=1022*S; L=(150+R.random()*320)*S; lean=(R.random()-.5)*1.1+(x/S-256)/330; w=(2.2+R.random()*3.0)*S; P=[(x+lean*L*.55*t*t,y-L*t*(1-.10*abs(lean)*t)) for t in np.linspace(0,1,9)]; c=C([(96,122,52),(124,140,66),(146,146,82),(80,104,46)][R.integers(4)],.3)*(.6+.5*i/240)
         d.polygon([(p[0]-w*(1-(j/8)**1.6),p[1]) for j,p in enumerate(P)]+[(p[0]+w*(1-(j/8)**1.6),p[1]) for j,p in reversed(list(enumerate(P)))],fill=(*[int(q) for q in c],255))
-    # ivy, with heather flowers mixed in
-    cx,cy=768*S,768*S
-    for j in range(11):
-        a=R.random()*6.283; x,y=cx,cy; seg=[(x,y)]
-        for i in range(8): a+=(R.random()-.5)*.5; x+=np.cos(a)*27*S; y+=np.sin(a)*27*S; seg.append((x,y))
-        d.line(seg,fill=(82,66,48,255),width=4)
-    for i in range(420):
-        r=232*S*np.sqrt(R.random()); a=R.random()*6.283; x,y=cx+np.cos(a)*r*.9,cy+np.sin(a)*r*.9; dep=.5+.55*i/420
-        if R.random()<.16:
-            c=C([(176,84,132),(150,70,140),(206,120,150)][R.integers(3)],.25)*dep
-            for q in range(5): leaf(x,y,q*1.2566+a,8*S,3.4*S,c,False)
-        else: leaf(x,y,a+(R.random()-.5)*2.2,(24+R.random()*20)*S,(10+R.random()*7)*S,C([(56,86,42),(78,110,52),(48,72,38),(104,128,64)][R.integers(4)])*dep)
+    # ivy: stems fan up from one root and hang at the tips; lobed leaves overlap along them, paler where they are young
+    def lobed(x,y,a,L,c,dep):
+        pts=[]; rad=[.34,.62,.50,.86,.58,1.06,.58,.86,.50,.62,.34]; an=[-2.55,-1.75,-1.35,-.98,-.52,0,.52,.98,1.35,1.75,2.55]
+        for r_,q in zip(rad,an): r_*=1+(R.random()-.5)*.16; pts.append((x+np.cos(a)*L*.34+np.cos(a+q)*r_*L*.62,y+np.sin(a)*L*.34+np.sin(a+q)*r_*L*.62))
+        sh=[(px+2.2*S,py+3.2*S) for px,py in pts]; d.polygon(sh,fill=(16,24,14,255)); d.polygon(pts,fill=(*[int(np.clip(q,0,255)) for q in c*dep],255)); half=pts[5:]+[(x,y)]; d.polygon(half,fill=(*[int(np.clip(q,0,255)) for q in c*dep*.84],255))
+        for q in(0,.98,-.98): d.line([(x,y),(x+np.cos(a)*L*.30+np.cos(a+q)*L*.44,y+np.sin(a)*L*.30+np.sin(a+q)*L*.44)],fill=(*[int(np.clip(q2,0,255)) for q2 in c*dep*1.35+14],255),width=max(1,int(1.1*S)))
+    cx,cy=768*S,968*S; LV=[]
+    for j in range(17):
+        a=-np.pi/2+(j/16-.5)*1.75+(R.random()-.5)*.25; x,y=cx+(j-8)*7*S,cy-abs(j-8)*2*S; L=(330+R.random()*150)*S*(1-.22*abs(j/8-1)); n=int(L/(9*S)); seg=[(x,y)]
+        for i in range(n):
+            u=i/n; a+=(R.random()-.5)*.34+(np.sign(np.cos(a)) if abs(np.cos(a))>.25 else 0)*.052*u*u*1.6; x+=np.cos(a)*9*S; y+=np.sin(a)*9*S; x=np.clip(x,530*S,1006*S); y=np.clip(y,528*S,1008*S); seg.append((x,y))
+            for q in(1,-1):
+                if R.random()<.80*(1-.35*u): LV.append((R.random()*.6+u*.4,x,y,a+q*(.7+R.random()*.9),(27-12*u+R.random()*9)*S,u))
+        d.line(seg,fill=(74,58,42,255),width=int(2.4*S))
+    LV.sort(key=lambda q:q[0])
+    for i,(k0,x,y,a,L,u) in enumerate(LV):
+        c=C([(50,80,40),(66,98,46),(44,70,38),(84,114,54)][R.integers(4)],.25); c=c*(1-u*.35)+np.array((120,146,66))*u*.35
+        if R.random()<.035: c=C([(150,84,44),(138,56,40)][R.integers(2)],.2)
+        lobed(x,y,a,L*.92,c,.52+.56*i/len(LV))
     im=im.resize((1024,1024),Image.LANCZOS); a=np.array(im).astype(float); al=a[...,3:]/255; rgb=a[...,:3]; fill=rgb.copy(); w=al.copy(); kb=K(1024)
     for r in(2,4,8,16,32):
         bb=np.stack([kb.blur(rgb[...,c]*al[...,0],r) for c in range(3)],-1); wa=kb.blur(al[...,0],r)[...,None]; q=bb/np.maximum(wa,1e-4); m=(w<.02)&(wa>.004); fill=np.where(m,q,fill); w=np.where(m,1,w)

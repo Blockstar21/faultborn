@@ -115,8 +115,10 @@ export class Body {
     this.vx = 0; this.vz = 0; this.crouch = 0; this.aim = 0; this.pitch = 0; this.sprint = 0; this.lean = 0; this.kick = 0; this.hurt = 0; this.hurtDir = 0; this.twist = 0; this.air = 0; this.hover = 0; this.atk = -1; this.look = null; this.talk = 0; this.g = { L: { a: null, b: null, k: 0, w: 0, W: 0 }, R: { a: null, b: null, k: 0, w: 0, W: 0 } };
     this.ph = Math.random(); this.t = Math.random() * 50; this.s = { cr: 0, aim: 0, sp: 0, mv: 0, dx: 0, dz: 1, pit: 0, air: 0, hv: 0, at: 0 }; this.foot = { L: new V3(.1, 0, 0), R: new V3(-.1, 0, 0) }; this.G = {}; for (const n of META.bones) this.G[n] = { q: new Q(), p: new V3() }; this.dead = null; this.rise = null; this.blink = 2; this.ground = null; this.curl = { L: .3, R: .3 } }
   lod(far) { if (this._far === far) return; this._far = far; for (const m of this.hi) m.visible = !far; if (CHEAP) { GHOST ||= new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false }); for (const m of this.lo) { m.own ||= m.material; m.material = far ? m.own : GHOST; m.visible = true } for (const m of this.hi) m.castShadow = false } else for (const m of this.lo) m.visible = far }
+  // in a reflection the simple shape is enough
+  mirror(on) { if (this._far) return; for (const m of this.hi) m.visible = !on; for (const m of this.lo) { if (CHEAP) m.material = on ? m.own : GHOST; else m.visible = on } if (this.hair && (on || this._hv)) for (const h of this.hair) h.visible = !on }
   // strands show only when someone is near enough to see them
-  near(v) { if (this.hair) for (const h of this.hair) h.visible = v && !this._far }
+  near(v) { this._hv = v; if (this.hair) for (const h of this.hair) h.visible = v && !this._far }
   show(v) { this.root.visible = v }
   // ask a hand for a gesture: from pose a to pose b over dur seconds, then hold and let go
   act(side, a, b, dur = .22, hold = .25) { const g = this.g[side]; g.a = POSE[a]; g.b = POSE[b] || g.a; g.t = 0; g.dur = dur; g.hold = hold; g.keep = 0 } // a one-off
