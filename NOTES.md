@@ -154,3 +154,4 @@ A real phone, a real controller, a real headset, and real frame rates.
 - **Visual round 118:** Hedgerow's plants up close: toothed, veined leaves that let the light through and round-petalled blossom with stamens, from fewer triangles than before. The load check now uses fixed random numbers and an average.
 - **Visual round 119:** Each hero's gift lights them up: a glow from the hand on sleeve, face and hair that flares with every strike, holds steady behind a shield, and pulses when the burst is ready.
 - **Visual round 120:** Heroes look at whoever is talking, turn toward them and nod; faces answer what happens: a grin after a good hit, worry when a friend goes down, wonder at a burst.
+- **Visual round 121:** On tall phones the part title, its line and the talk box no longer crowd each other, and path markers keep clear of both; a running jump is a real leap, one leg reaching and one trailing, arms swinging against them.
