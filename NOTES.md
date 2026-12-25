@@ -69,3 +69,4 @@ A real phone, a real controller, a real headset, and real frame rates.
 - **Visual round 36:** The river runs in long swells, with foam gathered in drifting rafts instead of specks.
 - **Visual round 37:** Shoulders and sleeves roll naturally into the back and chest on every hero and enemy; belts follow the waist.
 - **Visual round 37b:** The Toll's shoulder capes follow the new shoulders.
+- **Visual round 38:** The Toll's long coats hang in deep pleats, and Hedgerow's coat is properly quilted with puffed diamonds and stitch lines.
