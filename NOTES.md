@@ -155,3 +155,4 @@ A real phone, a real controller, a real headset, and real frame rates.
 - **Visual round 119:** Each hero's gift lights them up: a glow from the hand on sleeve, face and hair that flares with every strike, holds steady behind a shield, and pulses when the burst is ready.
 - **Visual round 120:** Heroes look at whoever is talking, turn toward them and nod; faces answer what happens: a grin after a good hit, worry when a friend goes down, wonder at a burst.
 - **Visual round 121:** On tall phones the part title, its line and the talk box no longer crowd each other, and path markers keep clear of both; a running jump is a real leap, one leg reaching and one trailing, arms swinging against them.
+- **Visual round 122:** Enemies never stand frozen between blows: a split stance, weight moving from foot to foot, weapon weaving, and now and then a feint. Posture only, the timing of their attacks is unchanged.
