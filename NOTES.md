@@ -119,3 +119,4 @@ A real phone, a real controller, a real headset, and real frame rates.
 - **Visual round 83:** Enemies strike with their whole body: weight goes back, a foot steps in, hips turn through and the back heel lifts.
 - **Visual round 84:** Heroes throw their powers with the whole body: a wind back through the shoulders, hips and weight forward on the release.
 - **Visual round 85:** Jumps stretch on the way up, tuck at the top and reach for the ground; landings sink into the knees; dodges are a low, long lunge.
+- **Visual round 86:** Heavy weapons pull a sheet of light through the air behind them, and a blow that lands throws splinters of light and grit.
