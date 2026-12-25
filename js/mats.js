@@ -37,6 +37,8 @@ function make(low) { const D = low ? '#define LOW\n' : '';
 #ifndef LOW
   { vec2 bx=vWP.zy*vec2(.043,.052)+.21, bz=vWP.xy*vec2(.043,.052)+.63; vec3 bg=texture2D(tcliff,bx).rgb*wb.x+texture2D(tcliff,bz).rgb*wb.y; float bl=dot(bg,vec3(.333)); rock*=clamp(.50+bl*1.65,.45,1.40); rock=mix(rock,rock*vec3(1.10,.94,.80),smoothstep(.40,.62,texture2D(uNoise,vec2(vWP.x-vWP.z*.7,vWP.y*3.1)*.013+.4).b)*.7); vec2 p0=nx(ncliff,bx),p1=nx(ncliff,bz); rn+=vec3(p1.x*wb.y,p0.y*wb.x+p1.y*wb.y,p0.x*wb.x)*1.10; }
 #endif
+  float along=vWP.x*.8+vWP.z*.6, sy=vWP.y+along*.085+(texture2D(uNoise,vec2(along*.013,vWP.y*.02)).r-.5)*7.; float s1=texture2D(uNoise,vec2(sy*.043,.37)).r, s2=texture2D(uNoise,vec2(sy*.151,.71+along*.0012)).g; float band=smoothstep(.36,.64,s1*.68+s2*.32); /* beds of stone: smooth pale slabs between darker broken ones */
+  float seam=smoothstep(.055,.0,abs(fract(sy*.31+s2*.35)-.5)*.62)*smoothstep(.35,.6,s2+.1); vec3 bed=mix(vec3(.70,.75,.84),vec3(1.24,1.12,.97),band); bed=mix(bed,vec3(1.22,.90,.66),smoothstep(.60,.72,s2)*smoothstep(.3,.6,mac)*.65); rock*=bed*(1.-.42*seam); float grain=mix(1.12,.34,band*smoothstep(.30,.62,mac+.12)); rn=rn*grain; rock=mix(rock,vec3(dot(rock,vec3(.333)))*bed*1.02,(1.12-grain)*.40); rn.y-=seam*.55;
   float rr=.80-.22*smoothstep(.55,.75,run);
   float path=vC3.g, wet=vC3.b; float ms=smoothstep(.40,.60,m2*.6+m1*.4+(1.-path)*.10-.02);
   vec3 a=texture2D(tfloor,g*.24).rgb*1.12, b=texture2D(tmoss,g*.30).rgb*(.75+.5*m1); vec3 gr=mix(a,b,ms); vec2 gn=mix(nx(nfloor,g*.24),nx(nmoss,g*.30),ms); float gro=.95;
