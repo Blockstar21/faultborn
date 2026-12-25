@@ -109,3 +109,4 @@ A real phone, a real controller, a real headset, and real frame rates.
 - **Visual round 73:** Coats, the boss's robe, Hedgerow's scarf and Millrace's plait trail, swing and flutter with the body.
 - **Visual round 74:** Bodies take a hit the way it came from: the trunk gives, the head and arms arrive late, and a foot steps out to catch it.
 - **Visual round 75:** Water that lands throws sheets, strings and drops with lit edges; sparks are thin, tapered and cool as they fall.
+- **Visual round 76:** Clothes keep what the fight leaves on them: soaked cloth, a waterline from wading, soot from fire, trail dust after a fall.
