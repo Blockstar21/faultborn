@@ -71,3 +71,4 @@ A real phone, a real controller, a real headset, and real frame rates.
 - **Visual round 37b:** The Toll's shoulder capes follow the new shoulders.
 - **Visual round 38:** The Toll's long coats hang in deep pleats, and Hedgerow's coat is properly quilted with puffed diamonds and stitch lines.
 - **Visual round 39:** Wildflowers grow in drifts along the path (ox-eyes, harebells, yellow stars), and moss no longer smears on steep rock.
+- **Visual round 40:** Calmer, more natural eyes on every face, and Cullet's shirt has a turned-down collar.
