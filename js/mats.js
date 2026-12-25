@@ -98,4 +98,4 @@ function make(low) { const D = low ? '#define LOW\n' : '';
 #if NUM_DIR_LIGHTS > 0
  { float b=pow(saturate(dot(normalize(vViewPosition),-directionalLights[0].direction)),3.); reflectedLight.directDiffuse+=diffuseColor.rgb*vec3(.84,1.,.48)*directionalLights[0].color*(.035+b*.062)*vL.y*(.25+.75*gSh); }
 #endif`) }; lf.customProgramCacheKey = () => 'leaf' }
-MAT.crack = { value: 0 }; MAT.mirror = { value: null }; MAT.mirrorPool = { value: 0 }; MAT.mirrorHall = { value: 0 }; MAT.res = { value: new T.Vector2(1, 1) };
+MAT.crack = { value: 0 }; MAT.mirror = { value: null }; MAT.mirrorPool = { value: 0 }; MAT.mirrorHall = { value: 0 }; MAT.res = { value: new T.Vector2(1, 1) }; MAT.stillPool = { value: null }; MAT.stillRiver = { value: null }; MAT.stillK = { value: 0 };
