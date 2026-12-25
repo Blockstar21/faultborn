@@ -111,3 +111,4 @@ A real phone, a real controller, a real headset, and real frame rates.
 - **Visual round 75:** Water that lands throws sheets, strings and drops with lit edges; sparks are thin, tapered and cool as they fall.
 - **Visual round 76:** Clothes keep what the fight leaves on them: soaked cloth, a waterline from wading, soot from fire, trail dust after a fall.
 - **Visual round 77:** Fire burns hottest in the thick of it and breaks into smoke, dust and smoke catch the sun and settle softly on the ground, blasts light their own smoke.
+- **Visual round 78:** Heroes talk with real mouths: the jaw opens on a dark mouth with teeth and tongue, and the lips follow the letters of the line.

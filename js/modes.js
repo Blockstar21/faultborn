@@ -5,7 +5,7 @@ export const STAGES = ['The Landing', 'The Old Bridge', 'The Drowned Square', 'T
 class Mode {
   constructor(g, o) { this.g = g; this.o = o; g.mode = this; this.marks = []; this.goal = {}; this.hint = null; this.done = false; this.q = []; this.i = -1; this.t = 0; this.wT = 0; this.talk = []; this.kills = 0 }
   say(who, text, wait = .2) { if (this.talk.length > 2) this.talk.shift(); this.talk.push({ who, text, wait }) }
-  chat(dt) { if (this.tk > 0) { this.tk -= dt; return } const l = this.talk[0]; if (!l) return; if ((l.wait -= dt) > 0) return; this.talk.shift(); const d = Math.max(2.3, l.text.length * .058 + .9); this.tk = d + .15; const h = this.g.heroes.find(q => q.id === l.who); if (h) h.body.talk = d - .5; this.g.hud.line(l.who, l.text, d) }
+  chat(dt) { if (this.tk > 0) { this.tk -= dt; return } const l = this.talk[0]; if (!l) return; if ((l.wait -= dt) > 0) return; this.talk.shift(); const d = Math.max(2.3, l.text.length * .058 + .9); this.tk = d + .15; const h = this.g.heroes.find(q => q.id === l.who); if (h) h.body.speak(l.text, d - .7); this.g.hud.line(l.who, l.text, d) }
   steps(L_) { this.q = L_; this.i = -1; this.next() } next() { this.i++; const s = this.q[this.i]; if (!s) return; this.wT = 0; this.kn = 0; s.go?.() }
   alive() { return this.g.foes.filter(f => f.alive && !f.dummy).length }
   wave(L_, gap = .35) { const g = this.g; L_.forEach(([k, x, z], i) => g.after(i * gap, () => { if (!this.done) g.spawn(k, x, z) })); this.pend = L_.length * gap + .5 }
