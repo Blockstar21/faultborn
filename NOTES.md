@@ -148,3 +148,4 @@ A real phone, a real controller, a real headset, and real frame rates.
 - **Visual round 112:** Heroes come down from a fight: they breathe hard, lean on their knees, wipe a brow, rub a neck, and look round at each other with a smile.
 - **Visual round 113:** Lamp throwers draw sparks into the horn, brace and shake as it fills, then it bucks with a tongue of flame, a ring of smoke and a wisp left at its mouth.
 - **Visual round 114:** On upright phones the talk box sits above the fight instead of over it; smoke is cool grey, billows and frays as it thins.
+- **Visual round 115:** Shields take a blow: they are driven back and twisted from where they were struck, bright rings run out across the bronze, and sparks skid off sideways.
