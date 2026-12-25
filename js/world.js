@@ -57,7 +57,7 @@ export class World {
 #ifdef POOL
  vec2 f=vec2(0.,.05); vec2 a=texture2D(uW,p*.11+uTime*vec2(.008,.014)).xy+texture2D(uW,p.yx*.23+uTime*vec2(-.015,.010)).xy+texture2D(uW,p*.51+uTime*vec2(.021,-.017)).xy*.7-1.35; float fd=length(p-vec2(-2.,-117.)); a*=.42+1.9*smoothstep(22.,4.,fd);
 #else
- vec2 q=vec2(p.x,p.y-uTime*2.1), q2=vec2(p.x+uTime*.1,p.y-uTime*3.0); vec2 a=(texture2D(uW,q*vec2(.13,.055)).xy+texture2D(uW,q2*vec2(.31,.13)).xy+texture2D(uW,q*vec2(.7,.33)).xy*.7-1.35)*1.5; float fd=length(p-vec2(0.,-73.));
+ vec2 q=vec2(p.x,p.y-uTime*2.1), q2=vec2(p.x+uTime*.1,p.y-uTime*3.0); float fine=smoothstep(26.,5.,dist); vec2 a=(texture2D(uW,q*vec2(.050,.021)).xy-.5)*1.5+(texture2D(uW,q2*vec2(.12,.050)).xy-.5)*1.5+(texture2D(uW,q*vec2(.27,.12)).xy-.5)*mix(.45,.95,fine)+(texture2D(uW,q2*vec2(.62,.30)).xy-.5)*.42*fine; float fd=length(p-vec2(0.,-73.));
 #endif
  for(int i=0;i<8;i++){ vec4 r=uRip[i]; float t=uTime-r.z; if(t<0.||t>2.2) continue; vec2 d=p-r.xy; float l=length(d), w=l-t*2.6; a+=d/max(l,.05)*sin(w*9.)*exp(-w*w*5.)*r.w*(1.-t/2.2)*2.2; }
  wn=a/(1.+dist*.018);
@@ -66,7 +66,7 @@ export class World {
 #ifdef POOL
  foam=max(foam,smoothstep(9.5,3.,fd+fn*4.)*smoothstep(.35,.8,fn+.28*smoothstep(7.,3.,fd))); foam=max(foam,smoothstep(-76.,-73.6,p.y)*step(abs(p.x),8.5)*fn);
 #else
- float lace=texture2D(uW,vec2(p.x*.34+a.x*.05,(p.y-uTime*2.2)*.12)).b; float rap=texture2D(uNoise,vec2(p.x*.10,(p.y-uTime*1.7)*.035)).g*.78+lace*.30; foam=max(foam,smoothstep(.55,.78,rap*.62+fn*.40)*(.35+.65*smoothstep(.35,.75,lace))*.8); foam=max(foam,smoothstep(13.,2.,fd+fn*7.)*smoothstep(.2,.7,fn));
+ vec2 fp=vec2(p.x+a.x*.10,p.y-uTime*1.9); float rap=texture2D(uNoise,fp*vec2(.085,.030)).g; float v1=texture2D(uNoise,fp*vec2(.62,.21)+a*.012).r, v2=texture2D(uNoise,fp*vec2(1.45,.50)+a*.020).b; float web=1.-abs(v1*2.-1.); web=smoothstep(.62,.98,web*.72+v2*.38); float near=smoothstep(34.,9.,dist); foam=max(foam,smoothstep(.50,.74,rap*.80+fn*.20)*mix(.22,web*.85,near)); foam=max(foam,smoothstep(13.,2.,fd+fn*7.)*smoothstep(.2,.7,fn));
 #endif
  float dp=max(vDp,0.); float mu=1.-exp(-dp*1.1); diffuseColor.rgb=mix(diffuseColor.rgb*1.4,diffuseColor.rgb*.55,mu); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.80,.86,.86),foam); diffuseColor.a=max(mix(.10,.90,mu),foam*.9)*smoothstep(-.01,.20,vDp); }`).replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(roughness,.8,foam);').replace('#include <normal_fragment_maps>', 'normal=normalize((viewMatrix*vec4(normalize(vec3(wn.x*.55,1.,wn.y*.55)),0.)).xyz);').replace('#include <opaque_fragment>', `{ vec3 nf=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz); float cz=saturate(dot(normalize(mix(normal,nf,.6)),normalize(vViewPosition))); float fr=.05+.95*pow(1.-cz,2.9); vec2 su=gl_FragCoord.xy/uRes; su.y=1.-su.y; su+=wn*vec2(.022,-.050)*(.35+min(1.,6./length(vViewPosition))); vec3 mr=texture2D(uMirror,clamp(su,.002,.998)).rgb; outgoingLight=mix(outgoingLight,outgoingLight*(1.-fr)+mr*fr,uMirK*(1.-foam)); diffuseColor.a=max(diffuseColor.a,fr*(1.-foam)*smoothstep(.0,.26,vDp)); }
 #include <opaque_fragment>`) }; m.customProgramCacheKey = () => 'water' + pool; return m };
