@@ -126,9 +126,18 @@ def plants(): # atlas 1024: fir bough | fern frond / grass and reeds | ivy and h
     for r in(2,4,8,16,32):
         bb=np.stack([kb.blur(rgb[...,c]*al[...,0],r) for c in range(3)],-1); wa=kb.blur(al[...,0],r)[...,None]; q=bb/np.maximum(wa,1e-4); m=(w<.02)&(wa>.004); fill=np.where(m,q,fill); w=np.where(m,1,w)
     Image.fromarray(np.concatenate([np.clip(fill,0,255),a[...,3:]],-1).astype(np.uint8)).save(f'{out}/plants.png')
-def cloth():
-    k=K(512); wv=np.where(((k.X//2).astype(int)+(k.Y//2).astype(int))%2==0,1,-1)*.10+np.sin(k.X*np.pi/1.5)*.05; fo=k.n01(2.4,3,40,1.5,.7,seed=2)*3.2+k.n01(1.9,8,80,seed=3)*.8; h=fo+wv; gx=(np.roll(h,-1,1)-np.roll(h,1,1))*2.4; gy=(np.roll(h,-1,0)-np.roll(h,1,0))*2.4; l=np.sqrt(gx*gx+gy*gy+1); cam=k.n01(2.0,2,22,.8,1.25,seed=8)
-    Image.fromarray((np.stack([-gx/l*.5+.5,gy/l*.5+.5,cam],-1)*255).astype(np.uint8)).save(f'{out}/cloth.png')
+def nh(name,h,k_,b,ext='jpg'): # slopes in red and green, a mask in blue
+    gx=(np.roll(h,-1,1)-np.roll(h,1,1))*k_; gy=(np.roll(h,-1,0)-np.roll(h,1,0))*k_; l=np.sqrt(gx*gx+gy*gy+1); im=Image.fromarray((np.clip(np.stack([-gx/l*.5+.5,gy/l*.5+.5,b],-1),0,1)*255).astype(np.uint8)); im.save(f'{out}/{name}.{ext}',**({'quality':90} if ext=='jpg' else {}))
+def cloth(): # a twill: threads over two, under two, each a little thicker or thinner than the last
+    k=K(512); P=4.; X=k.X+k.n01(2.,4,60,seed=4)*1.6; Y=k.Y+k.n01(2.,4,60,seed=5)*1.6; u=X/P; v=Y/P; iu=np.floor(u).astype(int); iv=np.floor(v).astype(int); over=((iu+iv)%4<2); a=np.sin((u%1)*np.pi); b=np.sin((v%1)*np.pi); r=np.random.default_rng(5); ta=r.random(160)[iu%128]; tb=r.random(160)[iv%128]
+    h=np.where(over,a*(.7+.5*ta)*(.75+.25*b),b*(.7+.5*tb)*(.75+.25*a)*.9); lint=k.n01(.8,60,seed=6); cam=np.clip(.35+.45*h+.35*(lint-.5)+.25*(k.n01(2.0,2,22,.8,1.25,seed=8)-.5),0,1); nh('cloth',h*.55+lint*.5+k.n01(2.,6,40,seed=7)*1.0,1.5,cam,'png')
+def folds(): # how cloth hangs and bunches: soft ridges that split, join and fade
+    k=K(512); w1=k.n01(2.6,1,14,seed=1)-.5; w2=k.n01(2.6,1,14,seed=2)-.5
+    def ridge(n,seed,ax,ay,wp,p):
+        q=k.spec(3.0,n,n*2.6,ax,ay,seed=seed)*.5; return np.exp(-np.abs(q+w1*wp)*p)
+    a=ridge(3,11,.55,1.7,.8,3.2); b=ridge(6,12,.6,1.6,.9,3.0); c=ridge(12,13,.8,1.2,.6,2.6); m=k.n01(2.4,1,6,seed=14); h=a*1.0+b*.55*ss(.3,.7,m)+c*.22*ss(.7,.3,m); h=k.blur(h,2.2); hh=(h-h.min())/(h.max()-h.min()); nh('folds',hh*26,1.0,np.clip(hh*1.2-.05,0,1))
+def hide(): # leather: a net of fine creases, pores, scuffs
+    k=K(512); d,d2,i,z=k.worley(46,1.,3,.5); e=ss(.0,.28,d2-d); d,d3,i2,z2=k.worley(19,1.,9,.8); e2=ss(.0,.13,d3-d); sc=k.n01(1.7,3,60,seed=6); fine=k.n01(.7,60,seed=7); h=e*(.8+.6*i)*1.3+e2*1.5+sc*1.6+fine*.6; wear=np.clip(.25+.35*e+.25*e2+(sc-.5)*.9,0,1); nh('hide',k.blur(h,.7),1.25,wear)
 def water():
     k=K(512); h=k.n01(2.0,3,60,1.0,.7,seed=1)*5+k.n01(1.5,12,120,seed=2)*1.6; gx=(np.roll(h,-1,1)-np.roll(h,1,1))*1.6; gy=(np.roll(h,-1,0)-np.roll(h,1,0))*1.6; l=np.sqrt(gx*gx+gy*gy+1); Image.fromarray((np.stack([-gx/l*.5+.5,gy/l*.5+.5,ss(.55,.8,k.n01(1.6,4,90,seed=5))],-1)*255).astype(np.uint8)).save(f'{out}/water.jpg',quality=90)
 def smoke(): # 4 billowing puffs with baked light from above (rg = light, a = density)
@@ -146,7 +155,7 @@ def decal(): # 4 marks: cracked stone, scorch, wet splash, root scar
     s=ss(.62,.50,r+(n-.5)*.8); A[256:,0:256,:3]=col(28,34,38); A[256:,0:256,3]=s*.55
     ray=ss(.86,1.,np.abs(np.sin(th*4.5+(n-.5)*7)))*ss(1.,.4,r+(n-.5)*.4); A[256:,256:,:3]=col(48,38,26); A[256:,256:,3]=np.maximum(ray*.9,ss(.3,.1,r)*.8)
     Image.fromarray((np.clip(A,0,1)*255).astype(np.uint8)).save(f'{out}/decal.png')
-ALL=[cliff,pebble,floor,moss,ashlar,pave,bark,caustic,noise,cloth,water,smoke,plants,decal]
+ALL=[cliff,pebble,floor,moss,ashlar,pave,bark,caustic,noise,cloth,folds,hide,water,smoke,plants,decal]
 if __name__=='__main__':
     todo=[f for f in ALL if len(sys.argv)<2 or f.__name__ in sys.argv[1:]]
     from concurrent.futures import ProcessPoolExecutor
