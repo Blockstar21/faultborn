@@ -1,5 +1,5 @@
 // Everyone in the gorge: one skinned body each, sculpted heads, feet that plant, open hands that shape the powers, and a loose fall when they go down.
-import { T, clamp, lerp, damp, TAU } from './geo.js'; import { WORN } from './mats.js'; import { headMaterial, headUV, SKIN } from './faces.js'; import { hairLayers, hairStrands, edges, setStrands } from './hair.js';
+import { T, clamp, lerp, damp, TAU } from './geo.js'; import { WORN, N3 } from './mats.js'; import { headMaterial, headUV, SKIN } from './faces.js'; import { hairLayers, hairStrands, edges, setStrands } from './hair.js';
 let META = null, BIN = null; let LIGHT = null; const u8 = s => { const t = atob(s), u = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); return u }; // phones and standalone headsets draw the same shapes with fewer triangles
 export const triangles = (k, buf, q) => LIGHT && LIGHT[k] ? new Uint16Array(u8(LIGHT[k]).buffer) : new Uint16Array(buf, q.ix, q.i); const cache = {}; const V3 = T.Vector3, Q = T.Quaternion;
 export async function loadModels(light, base = 'assets/') { const get = f => fetch(base + f + '.json').then(r => r.json()); const [j, d, st, l] = await Promise.all([get('models'), get('models-data'), get('strands'), light ? get('lighter') : null]); setStrands(st); LIGHT = l && l.m; BIN = u8(d.data).buffer; META = j }
@@ -32,7 +32,7 @@ void handSkin(vec3 p,inout vec3 c,inout float ro,inout float hg){ float px=abs(p
  float el=exp(-dot(vec2(px+.155,py-.196),vec2(px+.155,py-.196))/.0012)*step(uVH,.5); c=mix(c,c*vec3(1.1,.86,.82),el*.5); }
 `;
 const PATTERN = `
-float ln(float d,float w){ return smoothstep(w,w*.35,abs(d)); } float h1(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); } float n3(vec3 x){ vec3 i=floor(x),f=fract(x); f=f*f*(3.-2.*f); return mix(mix(mix(h1(i),h1(i+vec3(1,0,0)),f.x),mix(h1(i+vec3(0,1,0)),h1(i+vec3(1,1,0)),f.x),f.y),mix(mix(h1(i+vec3(0,0,1)),h1(i+vec3(1,0,1)),f.x),mix(h1(i+vec3(0,1,1)),h1(i+vec3(1,1,1)),f.x),f.y),f.z); }
+float ln(float d,float w){ return smoothstep(w,w*.35,abs(d)); } float h1(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); } float n3(vec3 x){ return w3(x); }
 float rb(vec2 p,vec2 b,float r){ vec2 q=abs(p)-b+r; return length(max(q,0.))+min(max(q.x,q.y),0.)-r; }
 void pattern(vec3 p,vec3 n,float z,inout vec3 c,inout float ro,inout float gl){ float ax=abs(p.x);
  if(uKind<1.5){ // Millrace: a river suit with a bright current down each side
@@ -53,14 +53,14 @@ void pattern(vec3 p,vec3 n,float z,inout vec3 c,inout float ro,inout float gl){ 
    vec2 q=n.xy-gPv*.55; float r=length(n.xy); float s1=n3(vec3(q.x*3.,q.y*2.2-uT*3.6,uT*.7)), s2=n3(vec3(q.x*7.,q.y*5.-uT*6.2,3.+uT)); vec2 f=vec2(q.x+(s1-.5)*.62*smoothstep(-.5,.8,q.y)+(s2-.5)*.20,q.y+.10); float wd=.07+.36*sqrt(clamp(.80-f.y,0.,1.))*smoothstep(-.85,-.25,f.y); float d=abs(f.x)/wd; float I=exp(-d*d*1.5)*smoothstep(-.85,-.35,f.y)*smoothstep(1.05,.25,f.y); gl=.20+.10*s2+1.30*I; gHot=pow(I,2.2); float soot=smoothstep(.35,.95,n.y+(s1-.5)*.0+(n3(p*60.)-.5)*.5); gl*=1.-.55*soot; gl*=mix(1.,.45,smoothstep(.72,.98,r)); c=vec3(.10,.06,.03); ro=.08; }
   if(z>9.5&&z<10.5){ float sm=p.y>1.60?p.x:min(abs(p.x*p.x*0.+p.y-1.282),abs(ax-.165)); c*=1.-.5*ln(sm,.0030); c*=1.+.9*ln(abs(sm)-.0075,.0016)*step(.45,fract((p.y>1.60?p.y+p.z:p.x+p.z)*110.)); } if(z>1.5&&z<2.5||z>9.5&&z<10.5||z<1.5){ float w=n3(p*vec3(7.,3.,7.)), r=n3(p*vec3(38.,5.,38.)); c*=.70+.5*w; float cr=min(abs(n3(p*vec3(34.,19.,34.)+n3(p*13.)*1.4)-.5),abs(n3(p*vec3(23.,41.,23.)+5.)-.5)*1.3), wx=1.-smoothstep(.0,.026,cr); /* the wax cracks pale where the cloth creases */
    float th=sin(p.y*760.)*.5+sin((p.x+p.z*.9)*760.)*.5, near=1.-smoothstep(.6,3.,length(vViewPosition)); c*=1.+.16*th*near;
-   ro=mix(.66,.94,smoothstep(.25,.7,r*.6+w*.4)); ro=mix(ro,.46,smoothstep(.64,.80,n3(p*vec3(5.,2.4,5.)+3.))*.8); /* rain still sits on it in places */
+   ro=mix(.66,.94,smoothstep(.25,.7,r*.6+w*.4)); ro=mix(ro,.56,smoothstep(.64,.80,n3(p*vec3(5.,2.4,5.)+3.))*.8); /* rain still sits on it in places */
    float lm=dot(c,vec3(.333)); c=mix(vec3(lm),c,.74); c=mix(c,c*1.9+vec3(.030,.027,.022),wx*.30*smoothstep(.42,.70,w)); c=mix(c,c*1.5+vec3(.022,.018,.013),smoothstep(.60,.82,n3(p*vec3(6.,8.,6.)+7.))*.5);
    if(z<9.5&&z>1.5||z>9.5){ vec2 q=vec2(p.x-.115,p.y-1.12); float k=rb(q+.004*vec2(sin(p.y*70.),sin(p.x*64.)),vec2(.043,.050),.012); if(p.z>0.&&p.y<1.6){ float in_=smoothstep(.001,-.001,k); c=mix(c,c*vec3(.72,.80,.92)+vec3(.016,.018,.020),in_); c*=1.-.55*ln(k,.0026); c*=1.+1.1*ln(k+.0068,.0013)*step(.45,fract((p.x+p.y)*105.)); } }
    float mud=smoothstep(.66,.34,p.y+.07*(w-.5)+.05*(r-.5)); c=mix(c,vec3(.125,.098,.070)*(.6+.8*r),mud*.72); ro=mix(ro,.95,mud*.8); }
  }
 }`;
 export function kitMaterial(spec) { const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0, envMapIntensity: .85 }); const u = m.userData.u = { uCloth: { value: CLOTH }, uFold: { value: FOLDS }, uHide: { value: HIDE }, uKind: { value: spec.kind || 9 }, uAlt: { value: new T.Color(spec.alt || '#888') }, uGlow: { value: new T.Color(spec.glow || '#fff') }, uPow: { value: 1 }, uRim: { value: new T.Color('#000') }, uBr: { value: new T.Color(spec.pal?.brass || '#c79a52') }, uHit: { value: 0 }, uT: CLOCK, uVH: { value: spec.vh ? 1 : 0 }, uHair: { value: { plumbline: .8, cullet: 1 }[spec.id] || .12 }, uWet: { value: 0 } };
-  m.onBeforeCompile = s => { Object.assign(s.uniforms, u); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aM; attribute float aZ; varying vec4 vM; varying float vZ; varying vec3 vBP,vBN,vBx,vBy,vBz;').replace('#include <fog_vertex>', `#include <fog_vertex>
+  m.onBeforeCompile = s => { Object.assign(s.uniforms, u, { uN3: N3 }); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aM; attribute float aZ; varying vec4 vM; varying float vZ; varying vec3 vBP,vBN,vBx,vBy,vBz;').replace('#include <fog_vertex>', `#include <fog_vertex>
  vM=aM; vZ=aZ; vBP=position; vBN=normal;
 #ifdef USE_SKINNING
  mat3 bm=mat3(skinMatrix);

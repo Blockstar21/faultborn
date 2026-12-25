@@ -94,3 +94,4 @@ A real phone, a real controller, a real headset, and real frame rates.
 - **Visual round 58:** Barrels are silvered oak with rust weeping from the hoops, and fir bark is long flaking plates with lichen.
 - **Visual round 59:** Leather is worked in: oiled dark, cracked at the bends and scuffed pale. Hands are matte with pores, and Millrace's straps sit flat over the shoulder.
 - **Visual round 60:** Hips blend smoothly on every body, Millrace's collar tucks in and her straps go all the way round.
+- **Visual round 61:** Cloth, leather, wood and bronze read their noise from a small table, so the same detail costs phones far less. Cullet's shirt stays tucked in.
