@@ -59,3 +59,4 @@ A real phone, a real controller, a real headset, and real frame rates.
 - **Visual round 26:** Water that runs in threads with torn, foaming edges, a weight dome of falling lines, clearer glass, hot amber spears.
 - **Visual round 27:** The Toll wear waxed hoods with rolled rims and folded cowls, draped shoulder cloaks and twisted rope belts; barrels are turned from staves with riveted hoops.
 - **Visual round 28:** Cliffs with large broken faces and cracks over the fine grain; moss clings to steep rock without smearing.
+- **Visual round 29:** Shade is lighter and people standing in it catch the open sky at their edges; the Toll's sound walls fade out at the ends.
