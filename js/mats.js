@@ -14,6 +14,9 @@ const WP = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '
  vWP=(im*vec4(transformed,1.)).xyz; vWN=normalize(mat3(im)*normal); vC3=aC; }`); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP,vWN,vC3;\n' + HASH + '\n' + CAUST + '\nfloat gRough=.9; vec3 gN; float gAO=1.;') };
 const NX = 'vec2 nx(sampler2D t,vec2 u){ return texture2D(t,u).xy*2.-1.; }';
 const FIN = s => { s.fragmentShader = s.fragmentShader.replace('#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(gRough,.05,1.);').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n normal=normalize((viewMatrix*vec4(gN,0.)).xyz);').replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+#if NUM_DIR_LIGHTS > 0
+ { /* the sunlit wall across the gorge throws warm light back into the shade */ vec3 sw=normalize((vec4(directionalLights[0].direction,0.)*viewMatrix).xyz); float bk=saturate(dot(gN,normalize(vec3(-sw.x,.18,-sw.z)))*.75+.25)*(1.-.75*gSh); reflectedLight.indirectDiffuse+=BRDF_Lambert(material.diffuseColor)*directionalLights[0].color*vec3(1.,.80,.58)*bk*.105*(.35+.65*gAO); }
+#endif
  reflectedLight.indirectDiffuse*=gAO; reflectedLight.indirectSpecular*=gAO*gAO; reflectedLight.directDiffuse*=mix(1.,gAO,.45); { float c=caustic(vWP); reflectedLight.directDiffuse*=1.+c*2.2; reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.30,.46,.44)*c*.8; reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.5,.62,.58)*bounce(vWP)*.55; }`) };
 // old bronze, iron and wood, worked out from where you look: hammer marks, brown where hands never reach, green where rain sits, bright where it rubs
 export const WORN = `
