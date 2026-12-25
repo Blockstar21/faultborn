@@ -151,3 +151,4 @@ A real phone, a real controller, a real headset, and real frame rates.
 - **Visual round 115:** Shields take a blow: they are driven back and twisted from where they were struck, bright rings run out across the bronze, and sparks skid off sideways.
 - **Visual round 116:** In a headset, distances are measured from your eyes: people nearby are drawn in full, lanterns light where you are, sound comes from the right place, and a teammate standing inside your view fades out.
 - **Visual round 117:** In a headset you carry your gift in your open right hand and it leaps out as you strike; forearms thin away instead of ending in a black disc. The aiming check now keeps the line clear and also checks that someone in the way is hit.
+- **Visual round 118:** Hedgerow's plants up close: toothed, veined leaves that let the light through and round-petalled blossom with stamens, from fewer triangles than before. The load check now uses fixed random numbers and an average.
