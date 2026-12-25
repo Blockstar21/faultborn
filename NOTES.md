@@ -116,3 +116,4 @@ A real phone, a real controller, a real headset, and real frame rates.
 - **Visual round 80:** Flood throws spray off its crest and churns at the foot, wading kicks up real splashes, running feet lift leaves and dust.
 - **Visual round 81:** The Toll's barrier is a held note made visible: gold dust gathering into the figures of a struck plate, trembling when touched.
 - **Visual round 82:** People who are thrown tumble: the trunk goes first, arms and legs come after, coats stream, and they land in dust and leaves or a splash.
+- **Visual round 83:** Enemies strike with their whole body: weight goes back, a foot steps in, hips turn through and the back heel lifts.
