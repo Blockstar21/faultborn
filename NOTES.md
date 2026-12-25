@@ -104,3 +104,4 @@ A real phone, a real controller, a real headset, and real frame rates.
 - **Visual round 68:** Cullet's Kiln throws twisted spears of molten glass, white at the point and cooling along the tail.
 - **Visual round 69:** Leaves, pebbles, moss and paving stay sharp at a glancing angle.
 - **Visual round 70:** The falls send rings across the pool, and a thin line of foam laps where the water meets the stone.
+- **Visual round 71:** Hair tints the light it throws back, so sunlit hair no longer looks bald, hairlines feather out, and Millrace's suit has a sewn armhole.
