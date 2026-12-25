@@ -169,3 +169,4 @@ A real phone, a real controller, a real headset, and real frame rates.
 - **Visual round 133:** Heroes feel a blow: from the front they double over with a hand to the ribs and the other arm out, from behind the chest goes out and both arms fly wide.
 - **Visual round 134:** Changing hero wakes their gift: a ring of water, weight, fire or leaves turns round the hero you become (fx.wake). The burst hint goes away once the button stops glowing.
 - **Visual round 135:** People fall like people: a knee gives, hands go out for the ground, then they go loose (body.kneesGo). A dropped shield flies clear, spins on its rim and lies flat (game.platter).
+- **Visual round 136:** Getting up is a real movement: from the back they sit up, squat and stand; from the front they push up on hands and knees, plant a foot and rise (Body.key/getting, RISE table).
