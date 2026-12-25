@@ -145,3 +145,4 @@ A real phone, a real controller, a real headset, and real frame rates.
 - **Visual round 109:** Teammates kneel beside the fallen and pass strength across from their hands, the fallen stir and try to rise, and healing climbs round them as motes and young leaves.
 - **Visual round 110:** On phones held sideways the talk box keeps to the bottom edge, clear of your hero and the fight; objective labels stay off the buttons and on the screen.
 - **Visual round 111:** Millrace's Flood swells in one long rounded crest in place of pointed peaks; on phones and headsets only the nearest enemies are drawn in full detail.
+- **Visual round 112:** Heroes come down from a fight: they breathe hard, lean on their knees, wipe a brow, rub a neck, and look round at each other with a smile.
