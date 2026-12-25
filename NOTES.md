@@ -56,3 +56,4 @@ A real phone, a real controller, a real headset, and real frame rates.
 - **Visual round 23:** Loose stones along the river bank and path, two thousand curled fallen leaves, sticks.
 - **Visual round 24:** Fir trees with fuller, softer boughs, plated bark, dead twigs and root flare.
 - **Visual round 25:** Stronger evening light: warm sun, bluer shade, clearer distance, brighter shafts of sun through the mist.
+- **Visual round 26:** Water that runs in threads with torn, foaming edges, a weight dome of falling lines, clearer glass, hot amber spears.
