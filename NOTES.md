@@ -62,3 +62,4 @@ A real phone, a real controller, a real headset, and real frame rates.
 - **Visual round 29:** Shade is lighter and people standing in it catch the open sky at their edges; the Toll's sound walls fade out at the ends.
 - **Visual round 30:** Softer sun on skin and eyes, open sky on faces in the shade, a fuller scarf, new app icon and share picture.
 - **Visual round 31:** Lighter frames on phones and headsets (fewer hidden triangles in shadows, reflections and far people); the Toll's long coats hang in upright folds.
+- **Visual round 32:** Elbows bend at a point, forearms show veins, tendons and tanned skin, Millrace has a clean zipped collar, Plumbline's shirt no longer glares.
