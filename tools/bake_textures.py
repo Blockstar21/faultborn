@@ -76,7 +76,8 @@ def ashlar(): # dressed stone in courses, edges worn round, damp and lichen
 def pave(): # worn round-edged pavers of many sizes
     k=K(1024); d,d2,i,z=k.worley(7,.62,14,.05); e=d2-d; jag=(k.n01(1.7,10,200,seed=6)-.5)*.05; b=ss(.03,.15,e+jag); f=k.n01(1.1,24,seed=7); m=k.n01(1.8,5,90,seed=8); G=k.n01(2.4,seed=9); cr=crack(k,5,44,.012,.15,.58); c=mix(col(112,110,108),col(172,162,146),np.clip(i*.7+f*.35,0,1))*(.78+.3*m[...,None]); mossy=col(74,86,42)*(.6+.7*f[...,None]); c=mix(mossy,c,b*(1-.6*cr)); c=mix(c,mossy*1.1,ss(.60,.74,k.n01(2.,3,60,seed=12)*.7+(1-b)*.3)*.75); c*=(.80+.30*G)[...,None]; k.save('pave',c,b*3.0+m*1.0+f*.4+z*.8*b-cr*1.2,.80-.16*G*b,2.0)
 def bark():
-    k=K(512); a=k.n01(2.4,1,30,1.0,.30,seed=1); a2=k.n01(1.9,4,70,1.6,.30,seed=8); r=np.abs(np.sin((k.X/512*8+(a-.5)*5+(a2-.5)*1.6)*np.pi))**.7; f=k.n01(1.1,20,seed=2); h=r*4+f*1.2+a*2; c=mix(col(48,38,32),col(124,104,86),np.clip(r*.8+f*.3-.1,0,1)); c=mix(c,col(96,108,66),ss(.6,.78,k.n01(2.,2,30,seed=5))*.5); k.save('bark',c,h,.95,2.0)
+    k=K(512); H,e,I=k.facets(9,15,3,.42,26); H2,e2,I2=k.facets(22,34,11,.40,60); f=k.n01(1.2,18,ax=.35,ay=1.4,seed=2); w=k.n01(2.2,2,40,seed=8); pl=ss(.02,.20+.10*w,e); pl2=ss(.0,.16,e2); h=pl*4.2+pl2*1.0*pl+I*1.6+I2*.5+f*1.1
+    c=mix(col(34,24,20),col(104,88,74),np.clip(pl*(.42+.28*I+.18*I2+.22*f),0,1)); c=mix(c,col(142,86,58),(1-pl)*ss(.45,.7,w)*.35); c=mix(c,col(134,130,120),ss(.60,.85,k.n01(1.7,5,70,seed=21))*pl*.42); c=mix(c,col(84,98,50),ss(.60,.78,k.n01(2.,2,30,seed=5))*.42*(.4+.6*pl)); c=c*(.72+.28*pl2[...,None]); k.save('bark',c,h,.93-.1*(1-pl),2.2)
 def caustic(): # light through moving water: bright thin lines
     k=K(512); out_=np.zeros((512,512,3))
     for ch,(sd,n) in enumerate(((3,6),(8,7),(15,9))): d,d2,_,_=k.worley(n,1.,sd,.30,7); e=d2-d; out_[...,ch]=np.clip(np.exp(-e*8.)*.75+np.exp(-e*26)*.7-.08,0,1)
@@ -98,22 +99,22 @@ def plants(): # atlas 1024: fir bough | fern frond / grass and reeds | ivy and h
         for i,(px,py) in enumerate(P):
             t=i/max(1,n-1); a=np.arctan2(P[min(i+1,n-1)][1]-P[max(i-1,0)][1],P[min(i+1,n-1)][0]-P[max(i-1,0)][0]); nl=nl0*(.75+.5*R.random())*S*(1-.5*t**4)
             for q in(1,-1):
-                for _ in range(dens): aa=a+q*(.35+R.random()*.75); c=C([(34,58,44),(44,72,50),(56,84,54),(74,100,60),(40,62,56)][R.integers(5)],.35)*dep*(.82+.45*t+.25*R.random()); d.line([(px,py),(px+np.cos(aa)*nl,py+np.sin(aa)*nl)],fill=(*[int(np.clip(q2,0,255)) for q2 in c],255),width=int((1.3+R.random()*.8)*S))
+                for _ in range(dens): aa=a+q*(.35+R.random()*.75); c=C([(44,66,40),(56,82,44),(70,98,48),(98,122,56),(44,64,48)][R.integers(5)],.35)*dep*(.82+.45*t+.25*R.random()); d.line([(px,py),(px+np.cos(aa)*nl,py+np.sin(aa)*nl)],fill=(*[int(np.clip(q2,0,255)) for q2 in c],255),width=int((1.3+R.random()*.8)*S))
     def twig(x,y,a,L,dep,sub=True):
         n=max(3,int(L/(2.6*S))); P=[]; b=(R.random()-.5)*.9; px,py=x,y
         for i in range(n+1): P.append((px,py)); aa=a+b*(i/n)+(R.random()-.5)*.16; px+=np.cos(aa)*L/n; py+=np.sin(aa)*L/n
         if sub:
             for q in(1,-1):
-                for u in np.arange(.18+R.random()*.1,.86,.17+R.random()*.06):
+                for u in np.arange(.16+R.random()*.1,.88,.20+R.random()*.07):
                     j=int(u*n); twig(*P[j],a+b*u+q*(.62+R.random()*.35),L*(.46-.32*u)*(.7+.6*R.random()),dep*(.86+.2*R.random()),False)
         d.line(P,fill=(82,64,46,255),width=int((2.6 if sub else 1.6)*S)); needles(P,dep,9 if sub else 8,2)
     x0,y0=256*S,508*S; SP=[(x0+np.sin(t*2.4)*13*S+np.sin(t*9)*3*S,y0-t*462*S) for t in np.linspace(0,1,60)]
     order=[]; 
     for s in(1,-1):
         t=.05
-        while t<.97: order.append((t,s)); t+=.050+R.random()*.040
+        while t<.97: order.append((t,s)); t+=.062+R.random()*.052
     for t,s in sorted(order):
-        x,y=SP[int(t*59)]; L=(178*np.sin(np.pi*(.20+.70*t))**.9*(.58+.62*R.random())+12)*S; twig(x,y,-np.pi/2+s*(1.02-.46*t+(R.random()-.5)*.28),L,.70+.42*t+(R.random()-.5)*.2)
+        x,y=SP[int(t*59)]; L=(178*np.sin(np.pi*(.20+.70*t))**.9*(.46+.84*R.random())+12)*S; twig(x,y,-np.pi/2+s*(1.02-.46*t+(R.random()-.5)*.28),L,.70+.42*t+(R.random()-.5)*.2)
     needles(SP,.85,10,2); d.line(SP,fill=(84,64,46,255),width=int(4.4*S)); twig(*SP[-1],-np.pi/2,26*S,1.15,False)
     # fern frond
     for i in range(21):
