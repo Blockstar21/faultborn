@@ -163,3 +163,4 @@ A real phone, a real controller, a real headset, and real frame rates.
 - **Visual round 127:** Fire has real flames: ragged tongues that whip and tear off at the tips, on burning bodies and on wreckage, in place of round puffs. Burning hands no longer turn into solid yellow.
 - **Visual round 128:** Evening sky overhead, slate and violet in place of noon blue; the hint, the short messages and the target marker no longer pile up, and a marker for something off the screen has an arrow.
 - **Visual round 129:** When the camera is squeezed in close, as when you look up, it slips out past the shoulder and your hero stays solid beside the view instead of breaking into dots across it.
+- **Visual round 130:** A sprint looks like one: the body drives forward, arms pump further, heels come up and both feet leave the ground for longer.
