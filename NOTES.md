@@ -162,3 +162,4 @@ A real phone, a real controller, a real headset, and real frame rates.
 - **Visual round 126:** Plumbline's weight bears down on whoever it lands on: knees go, the back bows under it, then they heave themselves up again.
 - **Visual round 127:** Fire has real flames: ragged tongues that whip and tear off at the tips, on burning bodies and on wreckage, in place of round puffs. Burning hands no longer turn into solid yellow.
 - **Visual round 128:** Evening sky overhead, slate and violet in place of noon blue; the hint, the short messages and the target marker no longer pile up, and a marker for something off the screen has an arrow.
+- **Visual round 129:** When the camera is squeezed in close, as when you look up, it slips out past the shoulder and your hero stays solid beside the view instead of breaking into dots across it.
