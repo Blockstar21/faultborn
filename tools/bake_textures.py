@@ -141,20 +141,29 @@ def plants(): # atlas 1024: fir bough | fern frond / grass and reeds | ivy and h
     for t,s in sorted(order):
         x,y=SP[int(t*59)]; L=(178*np.sin(np.pi*(.20+.70*t))**.9*(.46+.84*R.random())+12)*S; twig(x,y,-np.pi/2+s*(1.02-.46*t+(R.random()-.5)*.28),L,.70+.42*t+(R.random()-.5)*.2)
     needles(SP,.85,10,2); d.line(SP,fill=(84,64,46,255),width=int(4.4*S)); twig(*SP[-1],-np.pi/2,26*S,1.15,False)
-    # fern frond
-    for i in range(21):
-        t=i/20; y=(505-470*t)*S; x=(768+np.sin(t*2)*12)*S; L=(190*np.sin(np.pi*(.10+.88*t))**.8+4)*S
-        for s in(1,-1):
-            a=-np.pi/2+s*(1.32-.42*t); n=int(L/(8.0*S)); base=np.array((78,118,46))*(.72+.5*t)
-            d.line([(x,y),(x+np.cos(a)*L,y+np.sin(a)*L)],fill=(110,128,66,255),width=int(1.5*S))
-            for j in range(n):
-                u=j/max(1,n); px,py=x+np.cos(a)*L*u,y+np.sin(a)*L*u
-                for q in(1,-1): leaf(px,py,a+q*1.05,(13*(1-u)**.8+2.5)*S*(.55+.6*np.sin(np.pi*(.1+.8*t))),2.7*S,C(base,.25),False)
-    d.line([((768+np.sin(t*2)*12)*S,(508-470*t)*S) for t in np.linspace(0,1,20)],fill=(128,112,62,255),width=5*S)
-    # grass and reeds
-    for i in range(240):
-        x=(256+(R.random()-.5)*260)*S; y=1022*S; L=(150+R.random()*320)*S; lean=(R.random()-.5)*1.1+(x/S-256)/330; w=(2.2+R.random()*3.0)*S; P=[(x+lean*L*.55*t*t,y-L*t*(1-.10*abs(lean)*t)) for t in np.linspace(0,1,9)]; c=C([(96,122,52),(124,140,66),(146,146,82),(80,104,46)][R.integers(4)],.3)*(.6+.5*i/240)
-        d.polygon([(p[0]-w*(1-(j/8)**1.6),p[1]) for j,p in enumerate(P)]+[(p[0]+w*(1-(j/8)**1.6),p[1]) for j,p in reversed(list(enumerate(P)))],fill=(*[int(q) for q in c],255))
+    # fern frond: widest a third of the way up, each leaflet long, pointed and lobed, paler toward the tip, a curl at the end
+    fx=lambda t:(768+np.sin(t*2.2)*13+16*t**6)*S; fyy=lambda t:(507-478*t)*S; Q=lambda c:(*[int(np.clip(q,0,255)) for q in c],255)
+    for i in range(23):
+        t=.055+.93*(i/22)**.94; x,y=fx(t),fyy(t); L=180*S*(min(1,(t/.30)**.62)*(1-max(0,(t-.30)/.70)**1.25)*.97+.025)*(.94+.12*R.random())
+        for s_ in(1,-1):
+            a0=-np.pi/2+s_*(1.40-.55*t); cv=-s_*(.30+.25*R.random()); base=np.array((66,104,40))*(.74+.46*t)*(.90+.2*R.random()); wd=L*.118+1.6*S; n=max(5,int(L/(6.6*S))); pt=[(x,y,a0)]
+            for q in range(n): px,py,aa=pt[-1]; aa=a0+cv*((q+1)/n); pt.append((px+np.cos(aa)*L/n,py+np.sin(aa)*L/n,aa))
+            for q in range(n):
+                u=q/n; px,py,aa=pt[q]; ll=wd*(1-u**2.2)*(.92+.16*R.random())+1.0*S
+                for z in(1,-1):
+                    b2=aa+z*(1.12-.35*u); sh=1.10 if z*s_<0 else .84; leaf(px,py,b2,ll*1.12,3.5*S*(1-.45*u),C(base*sh*(.92+.18*u),.12),False,.62)
+            d.line([(q[0],q[1]) for q in pt],fill=Q(base*1.32+14),width=max(2,int(1.3*S)))
+    d.line([(fx(t),fyy(t)) for t in np.linspace(0,1,40)],fill=(122,104,58,255),width=int(3.0*S)); d.line([(fx(t)-S,fyy(t)) for t in np.linspace(0,.97,40)],fill=(168,150,92,255),width=int(1.0*S))
+    # grass: a tuft drawn tight at the root, blades folded along the middle, dry at the tips, a few in seed
+    for i in range(170):
+        f=i/170; r0=(R.random()-.5); x=(256+r0*96)*S; y=1023*S; seed=i>150; L=(170+R.random()*270+(110 if seed else 0))*S; lean=r0*1.55+(R.random()-.5)*.55; w=(1.0 if seed else 2.5+R.random()*2.6)*S; dr=.10+.22*R.random(); T_=np.linspace(0,1,15); P=[(x+lean*L*.50*t**1.9,y-L*t*(1-.12*abs(lean)*t-dr*t**3)) for t in T_]
+        P=[(min(max(p[0],3*S),509*S),max(p[1],516*S)) for p in P]; g0=np.array([(74,104,42),(94,120,52),(112,124,62),(62,92,42)][R.integers(4)])*(.86+.28*R.random()); tip=np.array([(150,142,78),(128,140,72),(166,146,88)][R.integers(3)])
+        for j in range(14):
+            t=T_[j]; k0=(.34+.66*min(1,t*2.6))*(.70+.45*f); c=(g0*(1-t**2.2)+tip*t**2.2)*k0; wa=w*(1-(t)**1.8)*(.62+.38*min(1,t*5)); wb=w*(1-(T_[j+1])**1.8)*(.62+.38*min(1,T_[j+1]*5)); (ax,ay),(bx,by)=P[j],P[j+1]
+            d.polygon([(ax-wa,ay),(ax,ay),(bx,by),(bx-wb,by)],fill=Q(c*1.18)); d.polygon([(ax,ay),(ax+wa,ay),(bx+wb,by),(bx,by)],fill=Q(c*.80))
+        if seed:
+            for j in range(26):
+                t=.66+.34*j/26; k=min(13,int(t*14)); u=t*14-k; px=P[k][0]*(1-u)+P[k+1][0]*u; py=P[k][1]*(1-u)+P[k+1][1]*u; aa=np.arctan2(P[k+1][1]-P[k][1],P[k+1][0]-P[k][0]); leaf(px,py,aa+(1 if j%2 else -1)*(.42+.2*R.random()),(9-5*(t-.66)/.34)*S,1.9*S,C((178,156,98),.25),False)
     # ivy: stems fan up from one root and hang at the tips; lobed leaves overlap along them, paler where they are young
     def lobed(x,y,a,L,c,dep):
         pts=[]; rad=[.34,.62,.50,.86,.58,1.06,.58,.86,.50,.62,.34]; an=[-2.55,-1.75,-1.35,-.98,-.52,0,.52,.98,1.35,1.75,2.55]
