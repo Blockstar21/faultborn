@@ -9,7 +9,7 @@ export class Fx {
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
   return; }
- vec4 t=texture2D(map,vU); float a=t.a*vB.a*smoothstep(.25,1.1,vD)*smoothstep(0.,.42,vS); if(a<.004) discard;
+ vec4 t=texture2D(map,vU); if(vG>.5&&vG<1.5){ vec2 q=fract(vU*2.)*2.-1.; float r2=dot(q,q); t.a=mix(t.a,exp(-r2*5.),.8)*smoothstep(1.,.7,r2); } float a=t.a*vB.a*smoothstep(.25,1.1,vD)*smoothstep(0.,.42,vS); if(a<.004) discard;
  /* billows: thick parts round out, the sunward side is lit, thin edges glow through, a blast lights them from inside */ vec2 lc=fract(vU*2.)*2.-1.; lc=vec2(cos(vR)*lc.x-sin(vR)*lc.y,sin(vR)*lc.x+cos(vR)*lc.y); float hh=t.a*.75+t.r*.6; vec3 bn=normalize(vec3(lc*.85-vec2(dFdx(hh),dFdy(hh))*2.2,.75)); float dl=dot(bn,vL), wr=clamp(dl*.6+.42,0.,1.); vec3 lit=vB.rgb*(uAmb*(.62+.75*t.r)+uSun*(wr*wr*(.55+1.1*t.r)+.45*pow(max(-vL.z,0.),3.)*(1.-t.a))+uFC*vF*(.5+t.r)); vec3 hot=vB.rgb*(.6+2.2*t.r); float f=1.-exp(-uD*vD*.5); if(vG>1.5){ /* fire: hottest in the thick of it, red where it thins, then only smoke */ float H=vG-2., q=clamp(H*1.45-(1.-t.r)*.75-(1.-t.a)*.35+bn.y*.12,0.,1.), lum=dot(vB.rgb,vec3(.4)); vec3 fr=vec3(1.55,.36,.045)*smoothstep(0.,.45,q)*(.22+q)+vec3(.12,.50,.03)*smoothstep(.30,1.,q)*q+vec3(.10,.22,.26)*smoothstep(.78,1.,q); vec3 sm=mix(vec3(.082,.080,.080)/max(vB.rgb,.02)*lit,uFog,f); gl_FragColor=vec4((sm*(1.-q*.7)+fr)*a,a*(1.-q*.55)); }
  else { vec3 c=mix(lit,hot,vG); c=mix(c,uFog,f*(1.-vG)); gl_FragColor=vec4(c*a,a*(1.-vG*.92)); }
 #include <tonemapping_fragment>

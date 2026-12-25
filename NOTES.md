@@ -123,3 +123,4 @@ A real phone, a real controller, a real headset, and real frame rates.
 - **Visual round 87:** The boss's slam sends out a low crown of gold grit instead of a solid ring, and every enemy blow now lands exactly when it does its damage.
 - **Visual round 88:** Cullet's dome comes up molten, veined with heat, then cools to clear blown glass with seeds in it, and crazes and glows where it is struck.
 - **Visual round 89:** Flying leaves are real leaves: midrib, veins, toothed edges, sun shining through; green from Hedgerow, rust and gold off the ground.
+- **Visual round 90:** Shots in flight: water twists and beads, thorn seeds are ribbed husks splitting with green, lamp fire is a clot of burning oil with sparks behind it.
