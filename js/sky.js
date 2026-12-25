@@ -1,13 +1,13 @@
 // Late sun over the gorge: sky, haze, and two shadow maps, one sharp picture of the land drawn once and a small moving one for people.
 import { T, clamp } from './geo.js'; import { U } from './mats.js';
-const C = T.ShaderChunk;
+const C = T.ShaderChunk; C.common += '\nfloat gSh=1.;\n'; // how much sun reaches this spot, kept for skin and leaves
 C.lights_fragment_begin = C.lights_fragment_begin.replace('directLight.color *= ( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap[ i ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowIntensity, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ] ) : 1.0;', `
 #if UNROLLED_LOOP_INDEX == 0
 		if ( receiveShadow ) { float sh = getShadow( directionalShadowMap[ 0 ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowIntensity, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ 0 ] );
 		#if NUM_DIR_LIGHT_SHADOWS > 1
 			DirectionalLightShadow s1 = directionalLightShadows[ 1 ]; sh = min( sh, getShadow( directionalShadowMap[ 1 ], s1.shadowMapSize, s1.shadowIntensity, s1.shadowBias, s1.shadowRadius, vDirectionalShadowCoord[ 1 ] ) );
 		#endif
-			directLight.color *= sh; }
+			directLight.color *= sh; gSh = sh; }
 #endif`);
 // haze pools low over the water, drifts, and glows toward the sun
 const live = v => { v.clone = () => v; return v }; // every material reads the same values, so they can change while you play

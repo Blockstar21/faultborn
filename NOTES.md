@@ -29,3 +29,6 @@ Headsets: no planar reflection (the water reflects the sky), no bloom or sunbeam
 
 ## Not checked on real things yet
 A real phone, a real controller, a real headset, and real frame rates.
+
+## Visual rounds
+- **Visual round 1:** skin: pores, roughness map, light under the skin that respects shadows, blood and bone color, on faces and arms
