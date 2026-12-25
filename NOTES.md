@@ -101,3 +101,4 @@ A real phone, a real controller, a real headset, and real frame rates.
 - **Visual round 65:** Hedgerow's hair is brushed back from the brow and the quilted coat sits cleanly under the scarf.
 - **Visual round 66:** Millrace's plait is made of hairs that follow each lock, and backlit grass no longer flares white.
 - **Visual round 67:** Headsets get the same film colour as phones and desktop, and the far end of each forearm falls into shadow.
+- **Visual round 68:** Cullet's Kiln throws twisted spears of molten glass, white at the point and cooling along the tail.
