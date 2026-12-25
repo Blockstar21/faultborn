@@ -75,3 +75,4 @@ A real phone, a real controller, a real headset, and real frame rates.
 - **Visual round 41:** Cliffs are beds of different stone: smooth pale slabs, broken dark bands and shadowed seams, tilted along the gorge.
 - **Visual round 42:** Shattered glass breaks into curved, jagged slivers that are clear in the middle and bright along the edges.
 - **Visual round 43:** On the title screen each hero holds a piece of their gift: a ball of river water, weightless stones, molten glass, a sapling.
+- **Visual round 44:** The Tollmaster wears a torn pleated cloak and swags of real chain hung with small bells.
