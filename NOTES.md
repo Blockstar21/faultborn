@@ -153,3 +153,4 @@ A real phone, a real controller, a real headset, and real frame rates.
 - **Visual round 117:** In a headset you carry your gift in your open right hand and it leaps out as you strike; forearms thin away instead of ending in a black disc. The aiming check now keeps the line clear and also checks that someone in the way is hit.
 - **Visual round 118:** Hedgerow's plants up close: toothed, veined leaves that let the light through and round-petalled blossom with stamens, from fewer triangles than before. The load check now uses fixed random numbers and an average.
 - **Visual round 119:** Each hero's gift lights them up: a glow from the hand on sleeve, face and hair that flares with every strike, holds steady behind a shield, and pulses when the burst is ready.
+- **Visual round 120:** Heroes look at whoever is talking, turn toward them and nod; faces answer what happens: a grin after a good hit, worry when a friend goes down, wonder at a burst.
