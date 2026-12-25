@@ -91,3 +91,4 @@ A real phone, a real controller, a real headset, and real frame rates.
 - **Visual round 56:** Plumbline's harness sits over the jacket, and both his shirt and Cullet's have open turned-down collars.
 - **Visual round 56b:** Plumbline's shirt collar stays tucked under the jacket at the back.
 - **Visual round 57:** The Toll's coats are waxed canvas: woven, creased, patched and muddy at the hem.
+- **Visual round 58:** Barrels are silvered oak with rust weeping from the hoops, and fir bark is long flaking plates with lichen.

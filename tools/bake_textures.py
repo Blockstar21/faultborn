@@ -100,9 +100,12 @@ def pave(): # split slate, many sizes, worn hollow by feet: stepped layers on ea
     d3,_,l3,z3=k.worley(17,.9,41,.10,60); lr=.10+.30*z3**2; c=mix(c,col(186,190,168),ss(lr,lr*.7,d3)*(l3>.76)*b*.42)
     d4,_,i4,_=k.worley(90,1.,81); gt=mix(col(58,52,44),col(140,130,114),i4)*(.45+.75*np.clip(1-d4*1.3,0,1))[...,None]; mossy=mix(col(48,64,24),col(118,132,54),np.clip(k.n01(.7,60,400,seed=82)*1.2-.2,0,1))*(.62+.6*f)[...,None]; ml=ss(.36,.56,k.n01(2.,3,50,seed=12)); jc=mix(gt,mossy,ml); c=mix(jc,c,b*(1-.75*cr)); spill=ss(.62,.74,k.n01(1.9,4,120,seed=12)*.62+(1-ss(.05,.34,e))*.36)*b; c=mix(c,mossy*1.05,spill*.85); c*=(.80+.30*G)[...,None]
     k.save('pave',c,b*2.6+m*.8+f*.35+z*.8*b-cr*1.5+step*.55*b+gr*.22+(1-b)*(np.clip(1-d4*1.3,0,1)*.9+ml*.6)+spill*.7-pit*.6,.82-.18*G*b*(1-spill),2.0)
-def bark():
-    k=K(512); H,e,I=k.facets(9,15,3,.42,26); H2,e2,I2=k.facets(22,34,11,.40,60); f=k.n01(1.2,18,ax=.35,ay=1.4,seed=2); w=k.n01(2.2,2,40,seed=8); pl=ss(.02,.20+.10*w,e); pl2=ss(.0,.16,e2); h=pl*4.2+pl2*1.0*pl+I*1.6+I2*.5+f*1.1
-    c=mix(col(34,24,20),col(104,88,74),np.clip(pl*(.42+.28*I+.18*I2+.22*f),0,1)); c=mix(c,col(142,86,58),(1-pl)*ss(.45,.7,w)*.35); c=mix(c,col(134,130,120),ss(.60,.85,k.n01(1.7,5,70,seed=21))*pl*.42); c=mix(c,col(84,98,50),ss(.60,.78,k.n01(2.,2,30,seed=5))*.42*(.4+.6*pl)); c=c*(.72+.28*pl2[...,None]); k.save('bark',c,h,.93-.1*(1-pl),2.2)
+def bark(): # old fir: long plates split by deep crooked furrows, each plate flaking in thin layers, lichen on the high faces
+    k=K(1024); H,e,I=k.facets(6,15,3,.32,14); H2,e2,I2=k.facets(17,30,11,.34,24); f=k.n01(1.2,18,ax=.35,ay=1.4,seed=2); fi=k.n01(.9,60,400,seed=31,ax=.3,ay=1.6); w=k.n01(2.2,2,40,seed=8); jag=(k.n01(1.1,30,300,seed=14)-.5)*.055; pl=ss(.03,.17+.07*w,e+jag); pl2=ss(.0,.10,e2+jag*.7); lay=(k.n01(1.9,4,80,seed=51,ax=.6,ay=1.2)+I*.6)*4.2; sf=lay-np.floor(lay); st=np.floor(lay)+ss(0,.14,sf); edge=np.exp(-sf/.07)*pl; dome=np.clip(e*1.5,0,1)**.6
+    h=pl*5.0+dome*2.2+pl2*.9*pl+I*1.4+I2*.4+st*.75*pl+f*.8+fi*.55
+    c=mix(col(26,18,15),col(118,102,88),np.clip(pl*(.34+.26*I+.16*I2+.20*f+.16*fi),0,1)); c=mix(c,col(128,72,46),np.clip(edge*.55+(1-pl)*ss(.45,.7,w)*.30,0,.7)); c=c*(1+.22*np.exp(-np.abs(sf-.22)/.05)*pl-.30*edge)[...,None]
+    d,_,l,z=k.worley(21,1.,43,.12,60); lr=.08+.30*z**2; c=mix(c,mix(col(150,156,140),col(122,140,108),l),ss(lr,lr*.6,d+(fi-.5)*.12)*(l>.55)*pl*.55); c=mix(c,col(78,94,40),ss(.60,.78,k.n01(2.,2,60,seed=5))*.45*(.5+.5*(1-dome)))
+    c=c*(.70+.30*pl2)[...,None]; k.save('bark',c,h,.93-.08*(1-pl),1.7,q=86)
 def caustic(): # light through moving water: bright thin lines
     k=K(512); out_=np.zeros((512,512,3))
     for ch,(sd,n) in enumerate(((3,6),(8,7),(15,9))): d,d2,_,_=k.worley(n,1.,sd,.30,7); e=d2-d; out_[...,ch]=np.clip(np.exp(-e*8.)*.75+np.exp(-e*26)*.7-.08,0,1)
