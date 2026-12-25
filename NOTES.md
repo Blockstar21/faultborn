@@ -117,3 +117,4 @@ A real phone, a real controller, a real headset, and real frame rates.
 - **Visual round 81:** The Toll's barrier is a held note made visible: gold dust gathering into the figures of a struck plate, trembling when touched.
 - **Visual round 82:** People who are thrown tumble: the trunk goes first, arms and legs come after, coats stream, and they land in dust and leaves or a splash.
 - **Visual round 83:** Enemies strike with their whole body: weight goes back, a foot steps in, hips turn through and the back heel lifts.
+- **Visual round 84:** Heroes throw their powers with the whole body: a wind back through the shoulders, hips and weight forward on the release.
