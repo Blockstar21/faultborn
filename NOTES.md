@@ -195,3 +195,4 @@ A real phone, a real controller, a real headset, and real frame rates.
 - **Visual round 159:** Simplified Tollmen no longer have torn helmets and breastplates a few steps away: thin metal is filled in for the simple version (lof in tools/bake_models.mjs).
 - **Visual round 160:** Water reflects the gorge without a live mirror: one all-round picture over the pool and one over the river, taken once at load (App.still, MAT.stillPool/stillRiver), looked up from where the water really is. Used in headsets and on phones that have dropped the mirror.
 - **Visual round 161:** Plumbline's guard has weight: it presses the grass flat and throws dust when it lands, and stones drift up, hang and drop when it lets go. Kicked up leaves shrink away before they cross the view.
+- **Visual round 162:** Cullet's dome cracks into plates and then into small slivers, clears away from the camera, and never flares white, so enemies stay in sight.
