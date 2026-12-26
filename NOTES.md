@@ -220,3 +220,4 @@ A real phone, a real controller, a real headset, and real frame rates.
 - **People, finished:** collars lie flat, each hero has a look of their own at rest, the two older ones show their years, and the Toll come in ten builds with their own bells, wraps, bags and chimes
 - **Four story chapters:** A first chapter for each hero, each in its own place: High Water (a drowned mill), Dead Load (a bridge above the clouds), First Heat (a glassworks at night) and Last Frost (a garden under snow), with a Story screen. The Toll now plays its opening lines after a checkpoint, and near people cost less to draw on phones and headsets.
 - **Tidy words:** Points no longer print across somebody's words on wide screens.
+- **Hands on wrists:** The short and the thin enemies keep their own arms; before, a stouter body pulled the hands away from the wrists.
