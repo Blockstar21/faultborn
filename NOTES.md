@@ -224,3 +224,4 @@ A real phone, a real controller, a real headset, and real frame rates.
 - **Hands on wrists:** The short and the thin enemies keep their own arms; before, a stouter body pulled the hands away from the wrists.
 - **Visual bug sweep:** Legs no longer web together at a stride; skin stays under suits, collars and sleeves; elbows close at every bend; the long coat has a clean lining; dropped weapons stay on the ground until a hand picks them up; the Tollmaster carries his mace clear of his bell; hedges look like leaves; no pepper specks on snow; mark labels keep off the aim point; friends thin out sooner when they crowd the view; the logo is bright in the headset.
 - **Sweep, last one:** Held upright, a wave's title no longer prints over the boss's name and health.
+- **Sweep, last one:** Held upright, a wave's title no longer prints over the boss's name and health, and what people say stays under it.
