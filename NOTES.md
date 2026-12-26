@@ -1,7 +1,7 @@
 # Notes for whoever works on this next
 
 ## Where things are
-- `js/title.js`: the name, the version, the public link for Share (empty hides the button) and `SAVE_ID`. Change the name there, in `index.html`, `manifest.webmanifest`, `README.md`, `tools/icons.mjs`, then remake the share picture. **Never change `SAVE_ID`** (progress lives under it).
+- `js/title.js`: the name, the version, the public link for Share (`LIVE = false` hides the button; set it true only once the address opens for everybody) and `SAVE_ID`. Change the name there, in `index.html`, `manifest.webmanifest`, `README.md`, `tools/icons.mjs`, then remake the share picture. **Never change `SAVE_ID`** (progress lives under it).
 - `js/main.js` starts everything and runs each frame. `js/game.js` is one fight: shots, props, gates, posts, aim help, difficulty, camera. `js/modes.js` holds the mission, the waves and practice.
 - `js/powers.js` is the four heroes, their gifts, levels and extras. `js/forms.js` and `js/fx.js` draw the gifts. `js/actor.js` moves anyone. `js/foes.js` is the Toll and the Tollmaster.
 - `js/body.js`, `js/faces.js`, `js/cast.js` draw people. `js/land.js` is the shape of the gorge (also used for footing), `js/world.js` draws it, `js/mould.js` the carved ring and ribs, `js/mats.js` surfaces and water, `js/sky.js` light and haze, `js/post.js` reflection, contact shade, sunbeams, glow and color.
@@ -13,7 +13,7 @@
 - No block shapes. Everything is sculpted, rounded or turned.
 
 ## Art
-- `tools/bake_models.mjs`, `tools/bake_world.mjs`, `tools/bake_textures.py` write `assets/`. After either mesh bake run `tools/bake_light.mjs` (shorter triangle lists for phones and headsets). `tools/icons.mjs` takes the icons and share picture from the game.
+- `tools/bake_models.mjs`, `tools/bake_world.mjs`, `tools/bake_textures.py` write `assets/`. After either mesh bake run `tools/bake_light.mjs` (shorter triangle lists for phones and headsets). The logo is the owner's own art and is never redrawn: `tools/logo.py <original picture>` cuts it from its white page and makes `assets/logo.webp` and every icon (the original is kept outside this repo). `tools/icons.mjs share` makes the share picture with it.
 
 ## Graphics effects, and what phones and headsets get
 Computers: procedural noise, normal maps, roughness maps, ambient occlusion (baked and screen-space), soft directional shadows, skin and leaf scattering, planar reflection, water caustics, fresnel rim light, volumetric fog and sunbeams, bloom.
@@ -197,3 +197,4 @@ A real phone, a real controller, a real headset, and real frame rates.
 - **Visual round 161:** Plumbline's guard has weight: it presses the grass flat and throws dust when it lands, and stones drift up, hang and drop when it lets go. Kicked up leaves shrink away before they cross the view.
 - **Visual round 162:** Cullet's dome cracks into plates and then into small slivers, clears away from the camera, and never flares white, so enemies stay in sight.
 - **Fix, stuck joystick:** A thumb's lift is never missed now: lifts count anywhere on the page, the browser's list of fingers settles who is still down, leaving or turning the page lets everything go, and a new thumb always takes the stick. tools/test/touch.mjs checks it. Visual rounds stay paused at 162.
+- **Logo and public address:** The logo is on the title screen, the loading screen, every icon and the share picture. The game is ready to load from https://blockstar21.github.io/faultborn/ (.nojekyll, full share picture address), with Share still off. Visual rounds stay paused at 162.
