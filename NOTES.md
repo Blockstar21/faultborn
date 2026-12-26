@@ -8,6 +8,12 @@
 - `js/ui.js` menus, `js/hud.js` fight display, `js/input.js` touch, keys and controller, `js/vr.js` headset, `js/save.js` progress.
 - `game-accounts/` is the shared kit (accounts, Home Screen steps, Share). `firebase-config.js` still says PASTE_HERE, so progress stays on the device.
 
+## How the people are made (after round 162)
+- `tools/human/` holds a CC0 human base mesh (MakeHuman; keep `LICENSE.txt` beside it). `tools/human.mjs` blends it into each character (`WHO`), fits it to our bones, eyes and painted-face coordinates, and gives real heads, hands and arms.
+- Clothes are still our own shapes, sculpted over that body in `tools/bake_models.mjs`. Bake one: `OUTX=1 node tools/bake_models.mjs plumbline`, then repack.
+- Heads carry 7 extra numbers a corner (`ex`): how it moves in a blink (3), how dark it is inside the mouth (1), how it moves when the jaw opens (3). `js/body.js` hands them to `js/faces.js`.
+- Hair and lashes grow on the closed head (`solidHead`), so none grows inside the mouth.
+
 ## Rules
 - Original in everything. Nothing that brings another company's heroes to mind: no names, looks, places or enemies.
 - No block shapes. Everything is sculpted, rounded or turned.
@@ -201,3 +207,4 @@ A real phone, a real controller, a real headset, and real frame rates.
 - **Logo and public address:** The logo is on the title screen, the loading screen, every icon and the share picture. The game is ready to load from https://blockstar21.github.io/faultborn/ (.nojekyll, full share picture address), with Share still off. Visual rounds stay paused at 162.
 - **Public site:** The game is open at https://blockstar21.github.io/faultborn/. Share is on, in the top corner of the title screen, and the loading logo is whole on wide screens. Visual rounds stay paused at 162.
 - **Headset edges:** Edges are smooth in the headset, leaves included: its screen is now drawn with four samples a pixel. Phones and computers draw the same picture as before. The Smoothest picture setting turns it off. Visual rounds stay paused at 162.
+- **Real people:** every hero and enemy now stands on a real human body, with new faces that blink and talk, real hands, new hair and beards, and clothes that fit; a CC0 base mesh (MakeHuman), its notice in tools/human
