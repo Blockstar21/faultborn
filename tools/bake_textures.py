@@ -237,7 +237,8 @@ def decal(): # 4 marks: cracked stone, scorch, wet splash, root scar
     d,d2,_,_=k.worley(6,1,7,.2); cr=ss(.07,.0,(d2-d)*(.5+r*1.4))*ss(1.,.35,r+(n-.5)*.4); A[0:256,0:256,:3]=col(22,20,22); A[0:256,0:256,3]=np.maximum(cr,ss(.34,.05,r+(n-.5)*.3)*.75)
     s=ss(1.,.15,r+(n-.5)*.5)*ss(1,.8,r); A[0:256,256:,:3]=col(18,14,12); A[0:256,256:,3]=s*.88
     s=ss(.62,.50,r+(n-.5)*.8); A[256:,0:256,:3]=col(28,34,38); A[256:,0:256,3]=s*.55
-    ray=ss(.86,1.,np.abs(np.sin(th*4.5+(n-.5)*7)))*ss(1.,.4,r+(n-.5)*.4); A[256:,256:,:3]=col(48,38,26); A[256:,256:,3]=np.maximum(ray*.9,ss(.3,.1,r)*.8)
+    # turned earth: soft clods round a dark middle (a scatter of single dark points looked like pepper on snow)
+    rs=np.random.RandomState(7); ns=lambda c:np.array(Image.fromarray((rs.rand(c,c)*255).astype('uint8')).resize((256,256),Image.BICUBIC))/255.; m=ns(9)*.40+ns(22)*.34+ns(54)*.18+ns(120)*.08; al=ss(.0,.22,1.10-r*1.12-(1-m)*.95)*.86*ss(1.02,.72,r); al=np.maximum(al,ss(.60,.72,ns(40)*.5+m*.5)*ss(1.,.55,r)*ss(.2,.5,r)*.5); A[256:,256:,:3]=col(84,68,50)*np.clip(.72+.55*(ns(64)-.5)+.35*(m-.5),0,2)[...,None]; A[256:,256:,3]=np.clip(al,0,.92)
     Image.fromarray((np.clip(A,0,1)*255).astype(np.uint8)).save(f'{out}/decal.png')
 ALL=[cliff,pebble,floor,moss,ashlar,pave,bark,caustic,noise,cloth,folds,hide,water,smoke,spray,plants,decal]
 if __name__=='__main__':

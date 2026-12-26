@@ -11,6 +11,7 @@
 ## How the people are made (after round 162)
 - `tools/human/` holds a CC0 human base mesh (MakeHuman; keep `LICENSE.txt` beside it). `tools/human.mjs` blends it into each character (`WHO`), fits it to our bones, eyes and painted-face coordinates, and gives real heads, hands and arms.
 - Clothes are still our own shapes, sculpted over that body in `tools/bake_models.mjs`. Bake one: `OUTX=1 node tools/bake_models.mjs plumbline`, then repack.
+- `tools/fit.mjs` puts the finishing touches on as the bodies are packed (no re-sculpting): trouser legs parted, sleeves ended above the elbow, necks and collars moving as one, the lining of the long coat. Change it, then run `node tools/bake_models.mjs nothing_`, `tools/bake_far.mjs` and `tools/bake_light.mjs`.
 - Heads carry 7 extra numbers a corner (`ex`): how it moves in a blink (3), how dark it is inside the mouth (1), how it moves when the jaw opens (3). `js/body.js` hands them to `js/faces.js`.
 - Hair and lashes grow on the closed head (`solidHead`), so none grows inside the mouth.
 
@@ -221,3 +222,4 @@ A real phone, a real controller, a real headset, and real frame rates.
 - **Four story chapters:** A first chapter for each hero, each in its own place: High Water (a drowned mill), Dead Load (a bridge above the clouds), First Heat (a glassworks at night) and Last Frost (a garden under snow), with a Story screen. The Toll now plays its opening lines after a checkpoint, and near people cost less to draw on phones and headsets.
 - **Tidy words:** Points no longer print across somebody's words on wide screens.
 - **Hands on wrists:** The short and the thin enemies keep their own arms; before, a stouter body pulled the hands away from the wrists.
+- **Visual bug sweep:** Legs no longer web together at a stride; skin stays under suits, collars and sleeves; elbows close at every bend; the long coat has a clean lining; dropped weapons stay on the ground until a hand picks them up; the Tollmaster carries his mace clear of his bell; hedges look like leaves; no pepper specks on snow; mark labels keep off the aim point; friends thin out sooner when they crowd the view; the logo is bright in the headset.
