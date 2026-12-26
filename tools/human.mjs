@@ -25,9 +25,9 @@ export function field(m, lo, hi, r, band = 6) { normals(m); const D = [0, 1, 2].
 export const EYE = [.0305, .0075, .0690], EYE_R = .0156, BALL = .0149;
 export const WHO = {
   ines: { d: { female: .92, raceC: .55, raceA: .20, muscle: .3 } },
-  dov: { d: { male: 1, raceA: .62, raceC: .15, old_m: .26, muscle: .9 }, cy: { tip: -.0355, base: -.0510 }, neck: [1.30, .085] },
+  dov: { d: { male: 1, raceA: .62, raceC: .15, old_m: .62, muscle: .9 }, cy: { tip: -.0355, base: -.0510 }, neck: [1.30, .085] },
   rafi: { d: { male: .85, raceC: .9, thin: .3 } },
-  oda: { d: { female: 1, old_f: .70, raceC: .3, raceA: .35, thin: .2 } },
+  oda: { d: { female: 1, old_f: 1.0, raceC: .3, raceA: .35, thin: .2 } },
   toll: { d: { male: 1, muscle: .5, raceC: .4 } },
   guard: { d: { male: 1, muscle: 1.1, heavy: .55, raceA: .4 }, girth: 1.12 }
 };

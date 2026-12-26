@@ -208,3 +208,4 @@ A real phone, a real controller, a real headset, and real frame rates.
 - **Public site:** The game is open at https://blockstar21.github.io/faultborn/. Share is on, in the top corner of the title screen, and the loading logo is whole on wide screens. Visual rounds stay paused at 162.
 - **Headset edges:** Edges are smooth in the headset, leaves included: its screen is now drawn with four samples a pixel. Phones and computers draw the same picture as before. The Smoothest picture setting turns it off. Visual rounds stay paused at 162.
 - **Real people:** every hero and enemy now stands on a real human body, with new faces that blink and talk, real hands, new hair and beards, and clothes that fit; a CC0 base mesh (MakeHuman), its notice in tools/human
+- **People, finished:** collars lie flat, each hero has a look of their own at rest, the two older ones show their years, and the Toll come in ten builds with their own bells, wraps, bags and chimes

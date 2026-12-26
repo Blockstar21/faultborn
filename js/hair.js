@@ -22,7 +22,7 @@ float hv(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h
 #ifdef ALPHA_TO_COVERAGE
   if(cv<.2) discard; diffuseColor.a=cv;
 #else
-  if(cv<.5) discard;
+  { float ig=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))); if(cv<mix(.5,.12+.76*ig,smoothstep(.45,1.3,fw))) discard; } /* from a few steps away the edge thins out grain by grain instead of in steps */
 #endif
  } gSt=k; /* light hair keeps its shadows soft, or a white beard turns to stripes */ float lt=smoothstep(.12,.40,dot(diffuseColor.rgb,vec3(.33))+dot(uTip,vec3(.12))); diffuseColor.rgb=mix(diffuseColor.rgb,uTip,uMixT*smoothstep(.1,1.,vS)*(.25+k))*(mix(.30,.62,lt)+mix(.85,.48,lt)*vS)*(mix(.72,.88,lt)+mix(.5,.20,lt)*k); }`).replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
  reflectedLight.directSpecular*=clamp(diffuseColor.rgb*1.6,0.,1.); reflectedLight.indirectSpecular*=clamp(diffuseColor.rgb*3.+.10,0.,1.); /* hair colours the light it throws back */

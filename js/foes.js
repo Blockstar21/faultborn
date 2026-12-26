@@ -1,8 +1,9 @@
 // The Toll: people in bell helmets who mean to ring the gift out of the valley.
 import { T, TAU, clamp, lerp, damp, angDiff } from './geo.js'; import * as L from './land.js'; import { Actor, toward, floorAt } from './actor.js'; import { FOES } from './cast.js';
 const V3 = T.Vector3, a = new V3(), b = new V3(), c = new V3();
+const LOOK = {};
 export class Foe extends Actor {
-  constructor(g, kind, x, z, yaw) { const s = FOES[kind]; super(g, { ...s, hp: s.hp * g.diff.hp * (g.hpX || 1) }, 'toll', x, z, yaw); this.kind = kind; this.cool = .1 + Math.random() * .8; this.wind = 0; this.dur = 0; this.side = Math.random() < .5 ? 1 : -1; this.sideT = 1; this.tg = null; this.tgT = 0; this.dummy = false; this.awake = true }
+  constructor(g, kind, x, z, yaw) { const s0 = FOES[kind], s = s0.looks ? { ...s0, ...s0.looks[(LOOK[kind] = (LOOK[kind] ?? -1) + 1) % s0.looks.length] } : s0; super(g, { ...s, hp: s.hp * g.diff.hp * (g.hpX || 1) }, 'toll', x, z, yaw); this.kind = kind; this.cool = .1 + Math.random() * .8; this.wind = 0; this.dur = 0; this.side = Math.random() < .5 ? 1 : -1; this.sideT = 1; this.tg = null; this.tgT = 0; this.dummy = false; this.awake = true }
   target(dt) { this.tgT -= dt; if (this.tg && this.tg.alive && this.tgT > 0) return this.tg; this.tgT = 1.4 + Math.random() * 1.6; let k = null, bs = 1e9; for (const h of this.g.heroes) { if (!h.alive) continue; const d = h.pos.distanceTo(this.pos) * (h.isPlayer ? .86 : 1) + Math.random() * 3; if (d < bs) { bs = d; k = h } } return this.tg = k }
   face(p, dt, r = 7) { const y = Math.atan2(p.x - this.pos.x, p.z - this.pos.z); this.yaw += angDiff(this.yaw, y) * Math.min(1, dt * r) }
   apart(w) { for (const f of this.g.foes) { if (f === this || !f.up) continue; const dx = this.pos.x - f.pos.x, dz = this.pos.z - f.pos.z, d = Math.hypot(dx, dz), R = 1.25 * (this.sc + f.sc) / 2 + .2; if (d < R && d > .01) { const k = (R - d) / R * 1.6; w.x += dx / d * k; w.z += dz / d * k } } }
