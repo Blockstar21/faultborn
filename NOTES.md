@@ -18,12 +18,13 @@
 ## Graphics effects, and what phones and headsets get
 Computers: procedural noise, normal maps, roughness maps, ambient occlusion (baked and screen-space), soft directional shadows, skin and leaf scattering, planar reflection, water caustics, fresnel rim light, volumetric fog and sunbeams, bloom.
 Phones (`low`): all of these, with a smaller reflection drawn every other frame, smaller shadows, baked occlusion only, haze without the sunbeam pass, and a simpler glow. Slow phones lose picture size first, then the reflection, then the glow pass.
-Headsets: no planar reflection (the water reflects the sky), no bloom or sunbeam pass (lights keep their halos), baked occlusion only.
+Headsets: four samples a pixel for smooth edges, leaves included (off with the Smoothest picture setting; `aaXR` in js/main.js, `soft` in js/vr.js), no planar reflection (the water reflects the sky), no bloom or sunbeam pass (lights keep their halos), baked occlusion only.
 
 ## Tests (Node, no browser)
 `npm i gl@9.0.0-rc.10 @napi-rs/canvas three meshoptimizer` somewhere above this folder, and a display (Xvfb).
 - `tools/test/story.mjs`: a stand-in player goes through the mission. `STAGE=0..3`, `DIFF=easy|hero|fault`, `MAX` seconds.
 - `controls.mjs`: real touch, key and controller events (`TOUCH=0` for keys and controller; `W=390 H=844` for upright).
+- `realxr.mjs`: three's own headset code drawing into a pretend headset's screen, both ways a headset can hand it over (`LAYERS=1`, `LAYERS=0`), with `UA=OculusBrowser` for a Quest's settings. Run it before every push that touches drawing: it catches a black headset.
 - `vr.mjs`: a pretend headset. `surge.mjs`: waves and saving. `cost.mjs`: triangles and draw calls (`VR=1`).
 - `look.mjs`, `gifts.mjs` (`HERO=0..3`), `shots.mjs`: pictures to look at.
 
@@ -199,3 +200,4 @@ A real phone, a real controller, a real headset, and real frame rates.
 - **Fix, stuck joystick:** A thumb's lift is never missed now: lifts count anywhere on the page, the browser's list of fingers settles who is still down, leaving or turning the page lets everything go, and a new thumb always takes the stick. tools/test/touch.mjs checks it. Visual rounds stay paused at 162.
 - **Logo and public address:** The logo is on the title screen, the loading screen, every icon and the share picture. The game is ready to load from https://blockstar21.github.io/faultborn/ (.nojekyll, full share picture address), with Share still off. Visual rounds stay paused at 162.
 - **Public site:** The game is open at https://blockstar21.github.io/faultborn/. Share is on, in the top corner of the title screen, and the loading logo is whole on wide screens. Visual rounds stay paused at 162.
+- **Headset edges:** Edges are smooth in the headset, leaves included: its screen is now drawn with four samples a pixel. Phones and computers draw the same picture as before. The Smoothest picture setting turns it off. Visual rounds stay paused at 162.
