@@ -42,7 +42,13 @@ C.fog_fragment = `#ifdef USE_FOG
  { float fd=length(vFogP); vec3 dv=vFogP/max(fd,.001); vec3 wd=(vec4(dv,0.)*viewMatrix).xyz; vec3 wp=cameraPosition+wd*fd; float hf=exp(-max(wp.y+1.5,0.)*.16)*.75+exp(-max(cameraPosition.y+1.5,0.)*.16)*.25; float n=texture2D(uFogN,wp.xz*.017+vec2(uFogP.x*.006,uFogP.x*.003)).r*.6+texture2D(uFogN,wp.zx*.043-vec2(uFogP.x*.011,0.)).g*.4; float dn=fogDensity*(.55+uFogP.y*hf*(.4+2.2*smoothstep(.30,.72,n))); float ff=1.-exp(-dn*fd-fogDensity*fogDensity*fd*fd*.35); float s=pow(max(dot(wd,uFogDir),0.),5.); gl_FragColor.rgb=mix(gl_FragColor.rgb,mix(fogColor,uFogSun,s*.8),ff); }
 #endif`;
 for (const k of ['standard', 'physical', 'basic', 'lambert', 'phong', 'sprite', 'points']) if (T.ShaderLib[k]) Object.assign(T.ShaderLib[k].uniforms, HAZE);
-export const TIMES = { gold: { dir: [-.40, .52, .74], sun: '#ffc892', k: 7.2, zen: '#2f5c98', hor: '#efbd8c', gnd: '#3a3c44', fog: '#8c9db0', fsun: '#ffc489', amb: 1.46, cl: .46, dens: .0043, exp: 1.42, low: 1.35 } };
+export const TIMES = { gold: { dir: [-.40, .52, .74], sun: '#ffc892', k: 7.2, zen: '#2f5c98', hor: '#efbd8c', gnd: '#3a3c44', fog: '#8c9db0', fsun: '#ffc489', amb: 1.46, cl: .46, dens: .0043, exp: 1.42, low: 1.35, ev: .16 },
+  // a chapter's own weather: hard rain at midday, first sun above the cloud, a night indoors by firelight, and a white winter morning
+  rain: { dir: [-.40, .62, .58], sun: '#cfd6d8', k: 2.3, zen: '#4b5a62', hor: '#8b989c', gnd: '#262c2e', fog: '#66747a', fsun: '#87949a', amb: 1.35, cl: 1.0, dens: .0052, exp: 1.24, low: 1.5, ev: .96 },
+  high: { dir: [-.62, .34, .58], sun: '#ffd0a0', k: 6.6, zen: '#3a6cb4', hor: '#f6c3a0', gnd: '#8d8ea6', fog: '#b6bcd4', fsun: '#ffcf9c', amb: 1.40, cl: .26, dens: .0034, exp: 1.30, low: .5, ev: .72 },
+  kiln: { dir: [.16, .96, .22], sun: '#9fb8e6', k: 1.5, zen: '#141c2e', hor: '#a8653a', gnd: '#3c2415', fog: '#2c1d18', fsun: '#7a4626', amb: 1.25, cl: .35, dens: .0062, exp: 1.62, low: .9, ev: .55 },
+  frost: { dir: [-.66, .40, -.40], sun: '#ffd9b4', k: 4.4, zen: '#5f82b8', hor: '#dcc6c4', gnd: '#8b95a8', fog: '#a9b6c9', fsun: '#f0cbb0', amb: 1.12, cl: .50, dens: .0070, exp: .98, low: 1.2, ev: .80 },
+  spring: { dir: [-.66, .40, -.40], sun: '#ffd79c', k: 7.0, zen: '#4a82c6', hor: '#f4d2a4', gnd: '#5d6a48', fog: '#bccac4', fsun: '#ffdca6', amb: 1.30, cl: .34, dens: .0030, exp: 1.12, low: 1.0, ev: .60 } };
 const V = `varying vec3 vD; void main(){ vD=normalize(position); vec4 p=projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position,1.); gl_Position=p.xyww; }`;
 const F = `
 #ifdef LOW
@@ -50,14 +56,14 @@ const F = `
 #else
 #define OC 5
 #endif
-varying vec3 vD; uniform vec3 uZ,uH,uG,uS,uC,uFg; uniform vec3 uSun; uniform float uCl,uT,uEnv;
+varying vec3 vD; uniform vec3 uZ,uH,uG,uS,uC,uFg; uniform vec3 uSun; uniform float uCl,uT,uEnv,uEv;
 float h(vec2 p){ p=fract(p*vec2(123.34,345.45)); p+=dot(p,p+34.345); return fract(p.x*p.y); } float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
 float fb(vec2 p){ float s=0.,a=.5; for(int i=0;i<OC;i++){ s+=a*n(p); p=mat2(1.6,1.2,-1.2,1.6)*p+vec2(3.1,1.7); a*=.5; } return s/(1.-a*2.+.03125*2.); }
 float bi(vec2 p){ float s=0.,a=.5; for(int i=0;i<OC-1;i++){ float q=n(p)*2.-1.; s+=a*(1.-sqrt(q*q+.02)); p=mat2(1.7,1.1,-1.1,1.7)*p+vec2(5.2,1.3); a*=.5; } return s; }
 float cl(vec2 p){ vec2 w=vec2(n(p*1.1+3.),n(p*1.1+8.))-.5; return fb(p*.95+w*.8)*.70+bi(p*2.1+w)*.29; }
 void main(){ vec3 d=normalize(vD); float y=d.y; float t=pow(clamp(y,0.,1.),.52); float sd=max(dot(d,uSun),0.), az=clamp(dot(normalize(d.xz+vec2(1e-3,2e-3)),normalize(uSun.xz))*.5+.5,0.,1.); vec3 hz=mix(uH*vec3(.56,.74,.90),uH*1.15,pow(az,1.6)); vec3 zc=uZ;
 #ifndef ENV
- zc=mix(mix(vec3(.070,.080,.145),vec3(.128,.104,.180),pow(az,1.4)*.8),uZ,.16); /* overhead it is already evening: slate and violet, not noon blue */
+ zc=mix(mix(vec3(.070,.080,.145),vec3(.128,.104,.180),pow(az,1.4)*.8),uZ,uEv); /* overhead it is already evening: slate and violet, not noon blue */
 #endif
  vec3 c=mix(hz,zc,t); c=mix(c,c*vec3(1.10,.88,.98)+vec3(.030,.006,.018),smoothstep(.0,.5,t)*smoothstep(1.,.5,t)*.8); c+=uS*(pow(sd,6.)*.22+pow(sd,60.)*.55); 
 #ifdef ENV
@@ -87,12 +93,12 @@ void main(){ vec3 d=normalize(vD); float y=d.y; float t=pow(clamp(y,0.,1.),.52);
 #endif
 }`;
 export class Sky {
-  constructor(scene, renderer) { this.scene = scene; this.r = renderer; const c = () => ({ value: new T.Color() }); this.u = { uZ: c(), uH: c(), uG: c(), uS: c(), uC: c(), uFg: c(), uSun: { value: new T.Vector3() }, uCl: { value: .4 }, uT: { value: 0 }, uEnv: { value: 0 } }; const g = new T.SphereGeometry(1, 40, 24);
+  constructor(scene, renderer) { this.scene = scene; this.r = renderer; const c = () => ({ value: new T.Color() }); this.u = { uZ: c(), uH: c(), uG: c(), uS: c(), uC: c(), uFg: c(), uSun: { value: new T.Vector3() }, uCl: { value: .4 }, uT: { value: 0 }, uEnv: { value: 0 }, uEv: { value: .16 } }; const g = new T.SphereGeometry(1, 40, 24);
     this.m = new T.Mesh(g, new T.ShaderMaterial({ vertexShader: V, fragmentShader: F, uniforms: this.u, side: T.BackSide, depthWrite: false, fog: false })); this.m.frustumCulled = false; this.m.renderOrder = -10; scene.add(this.m); this.es = new T.Scene(); this.es.add(new T.Mesh(g, new T.ShaderMaterial({ vertexShader: V, fragmentShader: '#define ENV\n' + F, uniforms: this.u, side: T.BackSide, depthWrite: false }))); this.pm = new T.PMREMGenerator(renderer);
     this.sun = new T.DirectionalLight('#fff', 3); this.mov = new T.DirectionalLight('#000', 1e-6); for (const l of [this.sun, this.mov]) { l.castShadow = true; scene.add(l, l.target) } this.sun.shadow.autoUpdate = false; this.fill = new T.HemisphereLight('#fff', '#888', .3); scene.add(this.fill); scene.fog = new T.FogExp2('#ccc', .001); this.dir = this.u.uSun.value; this.a = new T.Vector3(); this.b = new T.Vector3(); this.up = new T.Vector3(0, 1, 0) }
   quality(big, small) { if (big <= 2048) { this.m.material.defines = { LOW: 1 }; this.m.material.needsUpdate = true } for (const [l, px] of [[this.sun, big], [this.mov, small]]) { const s = l.shadow; s.mapSize.set(px, px); if (s.map) { s.map.dispose(); s.map = null } } this.sun.shadow.bias = -.0006; this.sun.shadow.normalBias = .10; this.sun.shadow.radius = 2.2; this.mov.shadow.bias = -.0006; this.mov.shadow.normalBias = .02; this.mov.shadow.radius = 2 }
-  set(name) { const t = this.t = TIMES[name], u = this.u; u.uSun.value.set(...t.dir).normalize(); u.uZ.value.set(t.zen); u.uH.value.set(t.hor); u.uG.value.set(t.gnd); u.uS.value.set(t.sun); u.uFg.value.set(t.fog); u.uC.value.set('#ffffff').lerp(new T.Color(t.sun), .40); u.uCl.value = t.cl; this.sun.color.set(t.sun); this.sun.intensity = t.k; this.fill.color.set(t.zen).lerp(new T.Color(t.hor), .30); this.fill.groundColor.set('#4a4a3c'); this.fill.intensity = 1.55 * t.amb; const f = this.scene.fog; f.color.set(t.fog); f.density = t.dens; HAZE.uFogSun.value.set(t.fsun); HAZE.uFogDir.value.copy(this.dir); HAZE.uFogP.value.y = t.low; u.uEnv.value = 1; const rt = this.pm.fromScene(this.es, .008, .1, 10); u.uEnv.value = 0; if (this.rt) this.rt.dispose(); this.rt = rt; this.scene.environment = rt.texture; this.scene.environmentIntensity = 1.1 * t.amb; this.r.toneMappingExposure = t.exp }
+  set(name) { this.now = name; const t = this.t = TIMES[name], u = this.u; u.uSun.value.set(...t.dir).normalize(); u.uZ.value.set(t.zen); u.uH.value.set(t.hor); u.uG.value.set(t.gnd); u.uS.value.set(t.sun); u.uFg.value.set(t.fog); u.uC.value.set('#ffffff').lerp(new T.Color(t.sun), .40); u.uCl.value = t.cl; u.uEv.value = t.ev; this.sun.color.set(t.sun); this.sun.intensity = t.k; this.fill.color.set(t.zen).lerp(new T.Color(t.hor), .30); this.fill.groundColor.set('#4a4a3c'); this.fill.intensity = 1.55 * t.amb; const f = this.scene.fog; f.color.set(t.fog); f.density = t.dens; HAZE.uFogSun.value.set(t.fsun); HAZE.uFogDir.value.copy(this.dir); HAZE.uFogP.value.y = t.low; u.uEnv.value = 1; const rt = this.pm.fromScene(this.es, .008, .1, 10); u.uEnv.value = 0; if (this.rt) this.rt.dispose(); this.rt = rt; this.scene.environment = rt.texture; this.scene.environmentIntensity = 1.1 * t.amb; this.r.toneMappingExposure = t.exp }
   box(l, p, rx, ry, far) { const c = l.shadow.camera; c.left = -rx; c.right = rx; c.top = ry; c.bottom = -ry; c.near = 1; c.far = far; c.updateProjectionMatrix(); const tx = rx * 2 / l.shadow.mapSize.x, ty = ry * 2 / l.shadow.mapSize.y; this.a.crossVectors(this.dir, this.up).normalize(); this.b.crossVectors(this.a, this.dir).normalize(); const u = Math.round(p.dot(this.a) / tx) * tx - p.dot(this.a), v = Math.round(p.dot(this.b) / ty) * ty - p.dot(this.b); l.target.position.copy(p).addScaledVector(this.a, u).addScaledVector(this.b, v); l.position.copy(l.target.position).addScaledVector(this.dir, far * .5); l.target.updateMatrixWorld(); l.updateMatrixWorld() }
-  land() { this.box(this.sun, new T.Vector3(10, 8, -56), 92, 74, 330); this.sun.shadow.needsUpdate = true }
+  land(b) { b = this.bx = b === undefined ? this.bx : b; b ? this.box(this.sun, new T.Vector3(...b.c), b.rx, b.ry, b.far) : this.box(this.sun, new T.Vector3(10, 8, -56), 92, 74, 330); this.sun.shadow.needsUpdate = true }
   follow(p, r, dt) { this.u.uT.value += dt; HAZE.uFogP.value.x = this.u.uT.value; this.box(this.mov, p, r, r, 150) }
 }

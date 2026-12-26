@@ -14,6 +14,15 @@
 - Heads carry 7 extra numbers a corner (`ex`): how it moves in a blink (3), how dark it is inside the mouth (1), how it moves when the jaw opens (3). `js/body.js` hands them to `js/faces.js`.
 - Hair and lashes grow on the closed head (`solidHead`), so none grows inside the mouth.
 
+## Story chapters (one branch for each hero)
+- `js/chapters.js` holds the chapters. Each is a class made of parts (`s0`, `s1`, ...), and each part is a list of steps (`go`, `tick`, `ok`, `end`). `BRANCHES` at the bottom lists them by hero: **to add a chapter, write its class, give it a place, and put it at the end of that hero's list.** The Story screen, saves, checkpoints and end screen pick it up by themselves.
+- `js/places.js` is the shape of each place (where you can stand, water, what opens). `js/scenes.js` dresses it and moves its parts. `tools/bake_places.mjs` sculpts the stone and land into `assets/place_*.json` (`node tools/bake_places.mjs mill_land`, then `node tools/bake_places.mjs pack`). A place loads when its chapter starts and is let go when you leave.
+- `js/land.js` asks the current place (`AT`) for footing; with none set, it is the gorge. `js/sky.js` `TIMES` has each place's light.
+- The hero is alone in a chapter: `g.heroes` holds one, so nothing may count on four.
+- Saves: `cp` holds the part reached in each chapter, `done[id]` the finished ones, `last` the newest. `stage` and `done.story` are still The Toll's.
+- The Toll is where the four stories meet. Second chapters wait for the owner's word.
+- Tests: `chapter.mjs` (`ID=highwater|deadload|firstheat|lastfrost`, `STAGE`, `DIFF=story|hero|fault`), `vrchap.mjs` (`ID`, pretend headset), `menus.mjs` (Story screen, travel there and back, memory).
+
 ## Rules
 - Original in everything. Nothing that brings another company's heroes to mind: no names, looks, places or enemies.
 - No block shapes. Everything is sculpted, rounded or turned.
@@ -209,3 +218,4 @@ A real phone, a real controller, a real headset, and real frame rates.
 - **Headset edges:** Edges are smooth in the headset, leaves included: its screen is now drawn with four samples a pixel. Phones and computers draw the same picture as before. The Smoothest picture setting turns it off. Visual rounds stay paused at 162.
 - **Real people:** every hero and enemy now stands on a real human body, with new faces that blink and talk, real hands, new hair and beards, and clothes that fit; a CC0 base mesh (MakeHuman), its notice in tools/human
 - **People, finished:** collars lie flat, each hero has a look of their own at rest, the two older ones show their years, and the Toll come in ten builds with their own bells, wraps, bags and chimes
+- **Four story chapters:** A first chapter for each hero, each in its own place: High Water (a drowned mill), Dead Load (a bridge above the clouds), First Heat (a glassworks at night) and Last Frost (a garden under snow), with a Story screen. The Toll now plays its opening lines after a checkpoint, and near people cost less to draw on phones and headsets.
