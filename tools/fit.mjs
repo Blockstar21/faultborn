@@ -2,6 +2,15 @@
 const ss = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t) };
 const EXTRA = { pos: 3, nrm: 3, uv: 2, si: 4, sw: 4, ex: 7, zn: 1, ao: 1, col: 3 };
 const twin = (bones) => { const id = Object.fromEntries(bones.map((b, i) => [b, i])); return { L: bones.map(b => /^(thigh|shin|foot|fin|tip|thu)R$/.test(b) ? id[b.slice(0, -1) + 'L'] : -1), R: bones.map(b => /^(thigh|shin|foot|fin|tip|thu)L$/.test(b) ? id[b.slice(0, -1) + 'R'] : -1) } };
+// every sheet of cloth faces one way: a triangle on a thin edge that was turned over leaves a notch you can see through. Neighbours agree first, then the whole sheet goes the way most of its points face
+export function wind(m) {
+  const P = m.pos, I = m.idx, key = new Map(), id = []; for (let i = 0; i < P.length / 3; i++) { const k = Math.round(P[i * 3] * 1e5) + ',' + Math.round(P[i * 3 + 1] * 1e5) + ',' + Math.round(P[i * 3 + 2] * 1e5); if (!key.has(k)) key.set(k, key.size); id.push(key.get(k)) }
+  const nt = I.length / 3, E = new Map(), n0 = key.size; for (let t = 0; t < nt; t++) for (let j = 0; j < 3; j++) { const a = id[I[t * 3 + j]], b = id[I[t * 3 + (j + 1) % 3]]; if (a === b) continue; const k = Math.min(a, b) * n0 + Math.max(a, b); (E.get(k) || E.set(k, []).get(k)).push(t * 2 + (a < b ? 1 : 0)) }
+  const flip = new Int8Array(nt), seen = new Uint8Array(nt); let n = 0; for (let s = 0; s < nt; s++) { if (seen[s]) continue; const L = [s]; seen[s] = 1; let vote = 0; for (let q = 0; q < L.length; q++) { const t = L[q], v = [0, 1, 2].map(j => I[t * 3 + j]), [A, B, C] = v.map(i => P.slice(i * 3, i * 3 + 3)), u = B.map((x, k) => x - A[k]), w = C.map((x, k) => x - A[k]), N = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]; let d = 0; for (const i of v) for (let k = 0; k < 3; k++) d += N[k] * m.nrm[i * 3 + k]; vote += flip[t] ? -d : d;
+      for (let j = 0; j < 3; j++) { const a = id[v[j]], b = id[v[(j + 1) % 3]]; if (a === b) continue; const e = E.get(Math.min(a, b) * n0 + Math.max(a, b)); if (e.length !== 2) continue; const o = e[0] >> 1 === t ? e[1] : e[0], r = o >> 1; if (seen[r]) continue; seen[r] = 1; flip[r] = flip[t] ^ ((o & 1) === (a < b ? 1 : 0) ? 1 : 0); L.push(r) } }
+    for (const t of L) if (flip[t] ^ (vote < 0 ? 1 : 0)) { const b = I[t * 3 + 1]; I[t * 3 + 1] = I[t * 3 + 2]; I[t * 3 + 2] = b; n++ } }
+  return n }
+
 // CUT: below this height nothing joins the two legs. Above it, up to SOFT, the cloth goes over from one leg to both. Between the legs the seat of the trousers stays with the hips. A coat or an apron lets go of the hips evenly all the way down.
 const CUT = +(process.env.CUT || .80), SOFT = CUT + .09, DROP = +(process.env.DROP || .16), WIDE = +(process.env.WIDE || .10), SEAT = +(process.env.SEAT || .85);
 export function legs(m, bones, coatOnly) {

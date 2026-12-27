@@ -15,4 +15,6 @@ const CHEEK = [[0, -.0405], [10, -.0410], [20, -.0425], [30, -.0405], [42, -.034
 export function edge(cut, x, y, z) {
   if (cut === 'beard') { const a = az(x, z), [Y, k] = at(CHEEK, a), up = (Y - y) / Math.hypot(1, k / .0012), ax = Math.abs(x); const lips = (Math.hypot(ax / .0235, (y + .0590) / .0092) - 1) * .011, neck = y + .121 - Math.max(0, .05 - z) * .55, back = (86 - a) * .0011; return Math.min(z > .03 ? up : up, lips, neck, back) }
   const L = LINE[cut]; if (!L) return 1; const [Y, k] = at(L, az(x, z)); const A = az(x, z), wob = A < 75 ? .0011 * Math.sin(A * .52 + (x > 0 ? 1.7 : 0)) + .0008 * Math.sin(A * 1.13 + (x > 0 ? 0 : 2.1)) : .0010 * Math.sin(A * .4 + x * 9); return (y - Y - wob * ss(2, 12, A)) / Math.hypot(1, k / .0014) }
+// a moustache is a narrow strip, so it has to fill in sooner than the cheeks do
+export const full = (cut, x, y, z) => edge(cut, x, y, z) * (cut === 'beard' && z > 0 ? 1 + 1.5 * ss(-.064, -.054, y) * ss(.048, .030, Math.abs(x)) : 1);
 export { ss };

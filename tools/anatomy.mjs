@@ -1,5 +1,5 @@
 // People: joints, skinning, heads, hair and hands, as signed-distance shapes. Used by bake_models.mjs.
-import { edge } from '../js/hairline.js'; import { headField, solidHead, clothOver, skinOf, handField } from './human.mjs';
+import { edge, full } from '../js/hairline.js'; import { headField, solidHead, clothOver, skinOf, handField } from './human.mjs';
 import { mesh, ell, sph, cap, rbox, cylX, cylY, poly, table, smin, smax, ss, clamp, mix, noise } from './sdf.mjs';
 export const BONES = ['hips', 'spine', 'chest', 'neck', 'head', 'armL', 'foreL', 'handL', 'armR', 'foreR', 'handR', 'thighL', 'shinL', 'footL', 'thighR', 'shinR', 'footR', 'finL', 'tipL', 'thuL', 'finR', 'tipR', 'thuR'];
 export const JOINT = { hips: [0, .95, 0], spine: [0, 1.06, 0], chest: [0, 1.24, -.005], neck: [0, 1.475, -.02], head: [0, 1.555, .0], armL: [.18, 1.415, -.012], foreL: [.357, 1.191, -.014], handL: [.512, .995, .0], thighL: [.092, .915, 0], shinL: [.1, .5, .004], footL: [.106, .095, -.012] };
@@ -77,7 +77,7 @@ export const eyeball = m => project(m, [{ n: [0, 0, 1], uv: (x, y, z) => { const
 // hair & hats
 export const skull = headF({}), scalp = headF({ noear: 1 }), dovHead = headF({ jaw: .005, nose: .0036, brow: 1, noear: 1 });
 // a coat of hair: it grows out of the skin at the line and is full a little further in
-const coat = (cut, T, w, H) => (x, y, z) => { const e = edge(cut, x, y, z); return [solidHead(H)(x, y, z) - .0003 - T * ss(0, w, e), e] }, cPul = coat('pulled', .0080, .040, 'ines'), cBuz = coat('buzz', .0030, .024, 'dov'), cTou = coat('tousled', .0095, .042, 'rafi'), cLow = coat('lowbun', .0085, .042, 'oda'), cBea = coat('beard', .0040, .022, 'dov');
+const coat = (cut, T, w, H) => (x, y, z) => { const e = full(cut, x, y, z); return [solidHead(H)(x, y, z) - .0003 - T * ss(0, w, e) - (cut === 'beard' && z > 0 ? .0012 * ss(-.066, -.054, y) * ss(.048, .030, Math.abs(x)) * ss(0, .003, e) : 0), e] }, cPul = coat('pulled', .0080, .040, 'ines'), cBuz = coat('buzz', .0030, .024, 'dov'), cTou = coat('tousled', .0095, .042, 'rafi'), cLow = coat('lowbun', .0085, .042, 'oda'), cBea = coat('beard', .0040, .022, 'dov');
 export const hairs = {
   short: (x, y, z) => { const n = noise(x * 60, y * 40, z * 24) * .0022 + noise(x * 170, y * 60, z * 60) * .0012; const line = .062 - Math.max(0, z) * .06 - Math.exp(-((Math.abs(x) - .05) ** 2) / .0003) * .008; const low = z > .02 ? y - line : y - mix(-.055, .035, ss(-.05, .035, z)); const d = ell(0, .034, -.012, .0755, .087, .096)(x, y, z) - .0015 - (.0105 + .006 * ss(.03, .1, y)) * ss(-.004, .036, low) + n * ss(0, .02, low); return smax(d, -low - .004 + noise(x * 300, 1, z * 300) * .004, .004) },
   buzz: (x, y, z) => { const [d, e] = cBuz(x, y, z); return smax(d + noise(x * 220, y * 220, z * 220) * .0006 * ss(0, .01, e), -e - .002, .002) },
